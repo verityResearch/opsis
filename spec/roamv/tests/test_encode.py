@@ -210,8 +210,18 @@ class Encoder(unittest.TestCase):
                          (self.root / "flash-change.roamv/manifest.json").read_bytes()
                          .replace(b'"flash-change', b'"flash-again'))
 
+    def test_change_selection_sees_color_at_equal_brightness(self):
+        video = self.root / "isoluminant.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i",
+                        "color=0x5a5a60:size=96x54:rate=10:duration=4", "-vf",
+                        "drawbox=x=20:y=10:w=30:h=30:color=0xdc2828:t=fill:enable='between(n,6,7)'",
+                        str(video)], check=True, timeout=60)
+        package = encode(video, self.root / "isoluminant.roamv", select="change")
+        manifest = json.loads((package / "manifest.json").read_text())
+        self.assertTrue({"video-f6", "video-f7"} & set(manifest["samples"]), "the 2-frame event")
+
     def test_selection_is_pure_and_fills_the_budget(self):
-        flat, lit = bytes(2304), bytes([255]) * 2304
+        flat, lit = bytes(6912), bytes([255]) * 6912
         self.assertEqual(selection.farthest([flat] * 9, 4), [0, 2, 4, 8])
         self.assertEqual(selection.farthest([flat, flat, lit, flat, flat], 3), [0, 2, 4])
         self.assertEqual(selection.farthest([flat, lit], 4), [0, 1])

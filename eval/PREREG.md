@@ -33,3 +33,24 @@ should be close.
     python3 -B evaluate.py prepare /tmp/opsis-eval/work
     python -B vlm_run.py CHECKPOINT TOKENIZER_DIR /tmp/opsis-eval/work/requests.json answers.json
     python3 -B evaluate.py score /tmp/opsis-eval/work answers.json
+
+## Deviations, added after run 1 (post-hoc, not pre-registered)
+
+Per-item model answers are not published; the counts are below.
+
+- Run 1: exactly as above.
+- Run 2: change selection compared gray thumbnails and could
+  not see red on a gray of equal brightness. It now compares RGB. Only the two
+  `*_change` conditions were rerun; the other three are copied from run 1.
+- Run 3: the clips' gray was the same as the sheet's
+  gap colour, so tile boundaries were invisible. All conditions rerun with
+  `prepare WORKDIR 20,20,24`.
+
+Both fixes were made after seeing results, on the same clips. Treat runs 2 and 3 as
+exploratory; a fair confirmation needs new clips.
+
+| Correct of 48 (chance 21.5) | single | frames_uniform | sheet_uniform | frames_change | sheet_change |
+| --- | --- | --- | --- | --- | --- |
+| run 1 (pre-registered) | 23 | 27 | 27 | 28 | 23 |
+| run 2 (post-hoc) | 23 | 27 | 27 | 35 | 24 |
+| run 3 (post-hoc) | 23 | 28 | 27 | 33 | 28 |

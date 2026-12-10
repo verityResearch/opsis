@@ -28,7 +28,7 @@ python3 roamv.py check recording.roamv --media
 The package holds an unchanged copy of the input, up to `--tiles` frames chosen by
 uniform time as full-resolution PNG previews, and one sheet with its text per
 video stream. `--select change` instead keeps the first and last frame and then
-repeatedly the frame whose 64x36 gray thumbnail differs most from those already
+repeatedly the frame whose 64x36 RGB thumbnail differs most from those already
 chosen. `check --media` repeats either selection and fails on different tiles. The output directory must be new or empty.
 
 What the encoder does not do:

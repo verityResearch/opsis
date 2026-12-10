@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Change-over-time questions on generated clips: opsis sheet vs one frame vs loose frames.
 
-    python3 evaluate.py prepare WORKDIR          # clips, packages, requests.json, truth.json
+    python3 evaluate.py prepare WORKDIR [R,G,B]  # clips, packages, requests.json, truth.json
     (answer WORKDIR/requests.json with a model, e.g. vlm_comfy.py)
     python3 evaluate.py score WORKDIR ANSWERS.json
 
@@ -117,7 +117,11 @@ def clip(kind, i, rng):
 KINDS = ("direction", "size", "order", "brief", "flash_order", "backgrounds", "return", "flash_count")
 
 
-def prepare(work):
+def prepare(work, background=None):
+    """background "r,g,b" replaces the clips' gray (added after the pre-registered run)."""
+    global GRAY
+    if background:
+        GRAY = tuple(int(v) for v in background.split(","))
     work = Path(work)
     work.mkdir(parents=True)
     requests, truth = [], {}

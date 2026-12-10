@@ -89,11 +89,11 @@ def decode_rgb(path, index: int, ordinals: list[int], size: tuple[int, int]) -> 
 
 
 def thumbnails(path, index: int, size: tuple[int, int]) -> list[bytes]:
-    """Every decoded frame of one video stream as a small gray raster."""
+    """Every decoded frame of one video stream as a small RGB raster."""
     raw = run(["ffmpeg", "-v", "error", "-nostdin", *guarded(path), "-map", f"0:{index}",
-               "-vf", f"scale={size[0]}:{size[1]}:flags=area,format=gray",
+               "-vf", f"scale={size[0]}:{size[1]}:flags=area,format=rgb24",
                "-fps_mode", "passthrough", "-f", "rawvideo", "pipe:1"])
-    length = size[0] * size[1]
+    length = size[0] * size[1] * 3
     if len(raw) % length:
         raise MediaError("truncated thumbnail stream")
     return [raw[i:i + length] for i in range(0, len(raw), length)]

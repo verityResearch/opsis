@@ -9,8 +9,10 @@ from bisect import bisect_right
 from operator import sub
 
 THUMBNAIL = (64, 36)
-# A frame counts as different only above a mean absolute gray difference of 0.5 levels.
-NOISE_FLOOR = THUMBNAIL[0] * THUMBNAIL[1] // 2
+# RGB, not gray: red on a gray of the same brightness is invisible in a gray thumbnail.
+CHANNELS = 3
+# A frame counts as different only above a mean absolute difference of 0.5 levels.
+NOISE_FLOOR = THUMBNAIL[0] * THUMBNAIL[1] * CHANNELS // 2
 PROCESSES = {"uniform_time": "roamv-encode uniform-time",
              "farthest_frame": "roamv-encode farthest-frame"}
 

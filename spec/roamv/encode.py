@@ -211,7 +211,7 @@ def _write(source, root, budget, tile_width, package_id, revision, origin, how):
             "selected_samples": ids,
             "max_selected_gap": q(max(y - x for x, y in zip(points, points[1:]))),
             "issues": [{"code": "appearance_only", "interval": bounds,
-                        "detail": "Frames were chosen by gray thumbnail difference; this is not event "
+                        "detail": "Frames were chosen by RGB thumbnail difference; this is not event "
                                   "detection, and repeated or very small changes can be omitted."}
                        if how == "change" else
                        {"code": "not_analyzed", "interval": bounds,
