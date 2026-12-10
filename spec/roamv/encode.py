@@ -6,7 +6,6 @@ Standard library plus an installed FFmpeg/ffprobe.
 
 from __future__ import annotations
 
-from bisect import bisect_right
 from fractions import Fraction
 import hashlib
 import json
@@ -17,6 +16,7 @@ import shutil
 import tempfile
 
 import media
+import selection
 from check import sheet_text
 
 MEDIA_TYPES = {
@@ -32,19 +32,8 @@ def q(value: Fraction) -> dict:
     return {"n": str(value.numerator), "d": str(value.denominator)}
 
 
-def pick(times: list[Fraction], count: int) -> list[int]:
-    """Ordinals shown at `count` uniform instants from the first to the last frame."""
-    if len(times) <= count:
-        return list(range(len(times)))
-    first, last = times[0], times[-1]
-    chosen = {0, len(times) - 1}
-    for i in range(1, count - 1):
-        chosen.add(bisect_right(times, first + (last - first) * i / (count - 1)) - 1)
-    return sorted(chosen)
-
-
 def encode(source, output, tiles: int = 4, tile_width: int = 320, package_id: str | None = None,
-           revision: str = "r1", origin: str = "unknown") -> Path:
+           revision: str = "r1", origin: str = "unknown", select: str = "uniform") -> Path:
     source, output = Path(source), Path(output)
     if not source.is_file():
         raise media.MediaError(f"{source}: not a file")
@@ -53,6 +42,8 @@ def encode(source, output, tiles: int = 4, tile_width: int = 320, package_id: st
     for name, value in (("id", package_id), ("revision", revision)):
         if value is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", value):
             raise media.MediaError(f"invalid package {name}: {value!r}")
+    if select not in ("uniform", "change"):
+        raise media.MediaError(f"unknown selection: {select!r}")
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         raise media.MediaError(f"{output}: exists and is not an empty directory")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -61,14 +52,14 @@ def encode(source, output, tiles: int = 4, tile_width: int = 320, package_id: st
         root.mkdir()
         _write(source, root, tiles, tile_width,
                package_id or re.sub(r"[^A-Za-z0-9_.-]+", "-", source.stem).strip("-._")[:128] or "video",
-               revision, origin)
+               revision, origin, select)
         if output.exists():
             output.rmdir()
         root.rename(output)
     return output
 
 
-def _write(source, root, budget, tile_width, package_id, revision, origin):
+def _write(source, root, budget, tile_width, package_id, revision, origin, how):
     assets, streams, time_maps, samples, spans, sheets, coverage, processes = ({} for _ in range(8))
     ffmpeg = media.version()
     suffix = source.suffix.lower() if source.suffix.lower() in MEDIA_TYPES else ".bin"
@@ -150,7 +141,18 @@ def _write(source, root, budget, tile_width, package_id, revision, origin):
     spans["whole"] = {"kind": "segment", **bounds, "streams": list(streams), "process": "describe"}
 
     for stream_id, track, times, stamps in videos:
-        ordinals = pick(times, budget)
+        if how == "change":
+            method = "farthest_frame"
+            thumbs = media.thumbnails(copy, track["index"], selection.THUMBNAIL)
+            if len(thumbs) != len(times):
+                raise media.MediaError(f"{stream_id}: frame count differs between ffmpeg and ffprobe")
+            ordinals = selection.farthest(thumbs, budget)
+            chosen_by = {"requested_tiles": budget, "thumbnail": list(selection.THUMBNAIL),
+                         "noise_floor": selection.NOISE_FLOOR}
+        else:
+            method = "uniform_time"
+            ordinals = selection.uniform(times, budget)
+            chosen_by = {"requested_tiles": budget}
         size = media.decoded_size(track)
         pixels = media.decode_rgb(copy, track["index"], ordinals, size)
         process("preview", media.PREVIEW_PROCESS, ["source"], ffmpeg_version=ffmpeg,
@@ -194,7 +196,7 @@ def _write(source, root, budget, tile_width, package_id, revision, origin):
         process(render, media.SHEET_PROCESS, images, ffmpeg_version=ffmpeg,
                 steps=["scale each preview to its content rectangle (swscale area)",
                        "place row-major on the background", "encode RGB8 PNG"])
-        process(select, "roamv-encode uniform-time", ["source"], requested_tiles=budget)
+        process(select, selection.PROCESSES[method], ["source"], ffmpeg_version=ffmpeg, **chosen_by)
         process(f"{text}-projection", "ROAMV sheet text projection", [], sheet=sheet_id)
         asset(f"{sheet_id}-image", f"images/{sheet_id}.png", media.png(sheet_w, sheet_h, canvas),
               role="derived", media_type="image/png", process=render, color_space="unspecified",
@@ -202,10 +204,17 @@ def _write(source, root, budget, tile_width, package_id, revision, origin):
         shown_times = [times[n] for n in ordinals]
         points = [start, *shown_times, end]
         coverage[f"{sheet_id}-coverage"] = {
-            "span": "whole", "stream": stream_id, "analysis": "not_run", "analysis_process": None,
-            "analyzed_samples": [], "analyzed_intervals": [], "selected_samples": ids,
+            "span": "whole", "stream": stream_id,
+            "analysis": "all_samples" if how == "change" else "not_run",
+            "analysis_process": select if how == "change" else None,
+            "analyzed_samples": [], "analyzed_intervals": [bounds] if how == "change" else [],
+            "selected_samples": ids,
             "max_selected_gap": q(max(y - x for x, y in zip(points, points[1:]))),
-            "issues": [{"code": "not_analyzed", "interval": bounds,
+            "issues": [{"code": "appearance_only", "interval": bounds,
+                        "detail": "Frames were chosen by gray thumbnail difference; this is not event "
+                                  "detection, and repeated or very small changes can be omitted."}
+                       if how == "change" else
+                       {"code": "not_analyzed", "interval": bounds,
                         "detail": "No activity detector was run; frames were selected by uniform time."}]}
         issues = [{"code": "color_unspecified", "detail": "PNG color conversion used the decoder default."}]
         if counts["audio"] or any(t["codec_type"] == "audio" for t in info["streams"]):
@@ -217,7 +226,7 @@ def _write(source, root, budget, tile_width, package_id, revision, origin):
             "layout": layout,
             "tiles": [{"cell": c, "sample": s, "content_rect": rect, "source_rect": None}
                       for c, s in enumerate(ids)],
-            "selection": {"method": "uniform_time", "parameters": {"requested_tiles": budget},
+            "selection": {"method": method, "parameters": chosen_by,
                           "process": select, "tile_budget": budget,
                           "status": "insufficient" if unmet else "satisfied", "unmet": unmet,
                           "coverage": [f"{sheet_id}-coverage"]},

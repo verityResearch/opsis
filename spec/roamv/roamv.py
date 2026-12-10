@@ -24,6 +24,8 @@ def main(argv=None) -> int:
     pack.add_argument("--revision", default="r1")
     pack.add_argument("--origin", default="unknown",
                       choices=["recorded", "screen_capture", "generated", "imported", "unknown"])
+    pack.add_argument("--select", default="uniform", choices=["uniform", "change"],
+                      help="uniform time (default) or the most different-looking frames")
     verify = commands.add_parser("check", help="validate a package")
     verify.add_argument("package")
     verify.add_argument("--media", action="store_true",
@@ -35,7 +37,8 @@ def main(argv=None) -> int:
         return check.exit_code(report)
     try:
         output = encode.encode(args.video, args.package, tiles=args.tiles, tile_width=args.tile_width,
-                               package_id=args.id, revision=args.revision, origin=args.origin)
+                               package_id=args.id, revision=args.revision, origin=args.origin,
+                               select=args.select)
     except (media.MediaError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

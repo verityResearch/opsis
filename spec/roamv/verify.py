@@ -8,6 +8,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 import media
+import selection
 
 
 class Unsupported(ValueError):
@@ -92,6 +93,37 @@ def _has_epoch(manifest, stream_id, epoch):
                for m in manifest.get("time_maps", {}).values())
 
 
+def reselect(manifest: dict, found: dict) -> None:
+    """Repeat the declared frame selection and require the same tiles."""
+    samples = manifest.get("samples", {})
+    for sheet_id, sheet in manifest.get("sheets", {}).items():
+        declared = sheet["selection"]
+        process = manifest["processes"][declared["process"]]
+        method = declared["method"]
+        if (selection.PROCESSES.get(method) != process["name"]
+                or process["version"] != media.PIPELINE):
+            raise Unsupported(f"{sheet_id}: unknown selection {method!r} by {process['name']!r}")
+        tiles = [samples[t["sample"]] for t in sheet["tiles"]]
+        streams = {s["stream"] for s in tiles}
+        if len(streams) != 1 or not streams <= set(found) or any(s["native"]["kind"] != "frame" for s in tiles):
+            raise Unsupported(f"{sheet_id}: only single-video-stream selections are repeated")
+        path, actual = found[streams.pop()]
+        budget = declared["tile_budget"]
+        if method == "farthest_frame":
+            thumbs = media.thumbnails(path, actual["index"], selection.THUMBNAIL)
+            expected = selection.farthest(thumbs, budget)
+        else:
+            stamps = [f.get("pts") for f in media.frames(path, actual["index"])]
+            require(None not in stamps, f"{sheet_id}: frames without timestamps")
+            expected = selection.uniform([Fraction(p) for p in stamps], budget)
+        chosen = [int(s["native"]["ordinal"]) for s in tiles]
+        if chosen != expected:
+            recorded = process["parameters"].get("ffmpeg_version")
+            if recorded is not None and recorded != media.version():
+                raise Unsupported(f"{sheet_id}: selection differs under another FFmpeg than {recorded}")
+            raise media.MediaError(f"{sheet_id}: {method} selects frames {expected}, tiles show {chosen}")
+
+
 def reproduce(manifest: dict, local: dict, found: dict) -> bool:
     """Re-run the encoder pipeline and compare exact RGB. False if nothing to compare."""
     assets, processes = manifest["assets"], manifest["processes"]
@@ -114,6 +146,8 @@ def reproduce(manifest: dict, local: dict, found: dict) -> bool:
         if recorded != media.version():
             raise Unsupported(f"{label}: pixels differ and FFmpeg is not the recorded version {recorded}")
         raise media.MediaError(f"{label}: pixels differ from reproduction")
+
+    reselect(manifest, found)
 
     explained = {sheet[key] for sheet in manifest.get("sheets", {}).values() for key in ("image", "text")}
     compared = False

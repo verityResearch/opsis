@@ -14,6 +14,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import media
 import roamv
+import selection
 from check import check_package, exit_code, sheet_text
 from encode import encode
 
@@ -187,6 +188,40 @@ class Encoder(unittest.TestCase):
         with self.assertRaises(media.MediaError):
             encode(playlist, self.root / "list.roamv")
         self.assertFalse((self.root / "list.roamv").exists())
+
+    def test_change_selection_finds_a_brief_event_uniform_misses(self):
+        video = self.root / "flash.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i",
+                        "color=black:size=96x54:rate=10:duration=4", "-vf",
+                        "drawbox=x=20:y=10:w=30:h=30:color=white:t=fill:enable='between(n,6,7)'",
+                        str(video)], check=True, timeout=60)
+        ordinals = {}
+        for how in ("uniform", "change"):
+            package = encode(video, self.root / f"flash-{how}.roamv", select=how)
+            self.assert_all_pass(package)
+            manifest = json.loads((package / "manifest.json").read_text())
+            ordinals[how] = [int(manifest["samples"][t["sample"]]["native"]["ordinal"])
+                             for t in manifest["sheets"]["overview"]["tiles"]]
+        self.assertFalse({6, 7} & set(ordinals["uniform"]))
+        self.assertIn(6, ordinals["change"])
+        self.assertEqual(len(ordinals["change"]), 4)
+        again = encode(video, self.root / "flash-again.roamv", select="change")
+        self.assertEqual((again / "manifest.json").read_bytes(),
+                         (self.root / "flash-change.roamv/manifest.json").read_bytes()
+                         .replace(b'"flash-change', b'"flash-again'))
+
+    def test_selection_is_pure_and_fills_the_budget(self):
+        flat, lit = bytes(2304), bytes([255]) * 2304
+        self.assertEqual(selection.farthest([flat] * 9, 4), [0, 2, 4, 8])
+        self.assertEqual(selection.farthest([flat, flat, lit, flat, flat], 3), [0, 2, 4])
+        self.assertEqual(selection.farthest([flat, lit], 4), [0, 1])
+
+    def test_false_selection_claim_fails_reproduction(self):
+        sheet = self.manifest["sheets"]["overview"]
+        sheet["selection"]["method"] = "farthest_frame"
+        self.manifest["processes"][sheet["selection"]["process"]]["name"] = "roamv-encode farthest-frame"
+        self.replace("overview-text", sheet_text(self.manifest, "overview").encode())
+        self.assert_fails("derivative_reproduction")
 
     def test_command_line(self):
         output = self.root / "cli.roamv"

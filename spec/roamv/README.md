@@ -27,12 +27,15 @@ python3 roamv.py check recording.roamv --media
 
 The package holds an unchanged copy of the input, up to `--tiles` frames chosen by
 uniform time as full-resolution PNG previews, and one sheet with its text per
-video stream. The output directory must be new or empty.
+video stream. `--select change` instead keeps the first and last frame and then
+repeatedly the frame whose 64x36 gray thumbnail differs most from those already
+chosen. `check --media` repeats either selection and fails on different tiles. The output directory must be new or empty.
 
 What the encoder does not do:
 
-- No scene, change, motion, or travel detection. Events between tiles can be missed,
-  and coverage is recorded as `not_run`.
+- No event, object, or motion understanding. With uniform selection events between
+  tiles can be missed (coverage `not_run`). Change selection looks only at appearance:
+  it takes one of several identical events and can ignore very small ones.
 - No transcripts, captions, annotations, or audio sample ranges. Audio streams are
   described but not shown.
 - Subtitle and data tracks stay inside the copied source but get no stream record.
