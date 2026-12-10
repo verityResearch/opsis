@@ -14,8 +14,6 @@ from pathlib import Path
 import stat
 import struct
 
-from jsonschema import Draft202012Validator
-
 
 COLLECTIONS = (
     "assets", "streams", "time_maps", "samples", "spans", "sheets", "coverage",
@@ -90,6 +88,8 @@ def interval(value: dict) -> tuple[Fraction, Fraction]:
 
 
 def validate_schema(manifest: dict) -> None:
+    from jsonschema import Draft202012Validator  # the only third-party dependency
+
     schema = strict_load(SCHEMA_PATH)
     Draft202012Validator.check_schema(schema)
     error = next(Draft202012Validator(schema).iter_errors(manifest), None)
@@ -406,7 +406,7 @@ def sheet_text(manifest: dict, sheet_id: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def check_package(path: Path) -> dict:
+def check_package(path: Path, media_checks: bool = False) -> dict:
     levels = {key: "not_checked" for key in (
         "json", "schema", "semantics", "integrity", "text",
         "source_resolution", "derivative_reproduction",
@@ -459,6 +459,19 @@ def check_package(path: Path) -> dict:
             require(local[sheet["text"]].read_bytes() == sheet_text(manifest, sheet_id).encode("utf-8"),
                     "text_projection", sheet_id)
         levels[level] = "pass"
+        if media_checks:
+            import media
+            import verify
+            level = "source_resolution"
+            try:
+                found = verify.resolve_sources(manifest, local)
+                levels[level] = "pass"
+                level = "derivative_reproduction"
+                if verify.reproduce(manifest, local, found):
+                    levels[level] = "pass"
+            except (verify.Unsupported, media.MediaUnavailable) as error:
+                levels[level] = "unsupported" if isinstance(error, verify.Unsupported) else "unavailable"
+                report["errors"].append({"level": level, "message": str(error)})
     except UnsupportedExtension as error:
         levels[level] = "unsupported"
         report["errors"].append({"level": level, "message": str(error)})
@@ -471,12 +484,19 @@ def check_package(path: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path, help="package directory or manifest path")
+    parser.add_argument("--media", action="store_true",
+                        help="also decode sources and reproduce derivatives (needs FFmpeg)")
     args = parser.parse_args()
-    report = check_package(args.package)
+    report = check_package(args.package, media_checks=args.media)
     print(json.dumps(report, indent=2, ensure_ascii=False))
-    if "unsupported" in report["levels"].values():
-        return 2
-    return 1 if report["errors"] else 0
+    return exit_code(report)
+
+
+def exit_code(report: dict) -> int:
+    """0 no failures, 1 a level failed, 2 something could not be verified."""
+    if "fail" in report["levels"].values():
+        return 1
+    return 2 if report["errors"] else 0
 
 
 if __name__ == "__main__":

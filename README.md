@@ -33,9 +33,17 @@ than a fixed tile count or travel-only rule.
 
 ![Generated two-frame reference sheet](spec/roamv/examples/summary/images/overview.png)
 
-This is a draft with a schema, partial conformance checker, and fixtures, not an
-end-to-end encoder or an established interoperability standard. The checker
-reports source resolution and derivative reproduction as `not_checked`.
+This is a draft with a schema, a checker, fixtures, and a first encoder for
+ordinary video files; it is not an established interoperability standard.
+
+```bash
+cd spec/roamv
+python3 roamv.py encode input.mp4 recording.roamv
+python3 roamv.py check recording.roamv --media
+```
+
+Encoding needs Python 3.10+ and an installed FFmpeg/ffprobe. `check` also needs
+`jsonschema`. See [what is and is not covered](spec/roamv/README.md).
 
 ## Research and Legacy
 

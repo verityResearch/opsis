@@ -39,8 +39,9 @@ Each has its own result: `pass`, `fail`, `unavailable`, `unsupported`, or
 `not_checked`. Source resolution and derivative reproduction generally require
 media decoders and the relevant processing implementation.
 
-This directory includes a draft checker for the first five levels and portable
-fixtures. It is not a video encoder or a complete source-resolution validator.
+This directory includes a draft checker, a first video-file encoder, and portable
+fixtures. The checker's source resolution and derivative reproduction are partial:
+reproduction covers only the bundled encoder's own pipeline.
 Passing it does not prove annotation accuracy or a claimed processing history.
 
 ## 2. Packaging

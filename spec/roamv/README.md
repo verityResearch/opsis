@@ -9,8 +9,38 @@ repository.
 - [manifest.schema.json](manifest.schema.json): JSON Schema Draft 2020-12.
 - [examples](examples/README.md): embedded, summary, and linked reference packages.
 - [check.py](check.py): draft checker with per-level results.
+- [encode.py](encode.py): video file to package; [roamv.py](roamv.py) is the command line.
+- [media.py](media.py), [verify.py](verify.py): FFmpeg pipeline and the media-level checks.
+- [tests/test_encode.py](tests/test_encode.py): end-to-end tests on generated video.
 - [tests/test_core.py](tests/test_core.py): valid and invalid conformance cases.
 - [Optional media checks](tests/verify_reference_media.py): decode and pixel comparisons for the bundled fixture only.
+
+## Encode a Video
+
+Needs Python 3.10 or later and `ffmpeg`/`ffprobe` on the path. No Python packages
+are needed to encode; if `jsonschema` is present, the output is validated.
+
+```bash
+python3 roamv.py encode input.mp4 recording.roamv --tiles 4 --tile-width 320
+python3 roamv.py check recording.roamv --media
+```
+
+The package holds an unchanged copy of the input, up to `--tiles` frames chosen by
+uniform time as full-resolution PNG previews, and one sheet with its text per
+video stream. The output directory must be new or empty.
+
+What the encoder does not do:
+
+- No scene, change, motion, or travel detection. Events between tiles can be missed,
+  and coverage is recorded as `not_run`.
+- No transcripts, captions, annotations, or audio sample ranges. Audio streams are
+  described but not shown.
+- Subtitle and data tracks stay inside the copied source but get no stream record.
+- No linked mode. Timestamp resets (multiple epochs) and video frames without
+  timestamps are refused.
+- Color is whatever FFmpeg's default conversion gives; it is declared unspecified.
+- It reads the whole stream's frame list into memory, so very long inputs are costly.
+- Playlist and image-sequence inputs are refused.
 
 ## Check a Package
 
@@ -23,9 +53,10 @@ python3 -m venv .venv
 .venv/bin/python -B -m unittest discover -s tests -v
 ```
 
-No media framework or network access is used by the checker. The schema has no
-external references. FFmpeg is used only to make and independently inspect the
-reference media, not to parse the format or run the core tests.
+Without `--media`, no media framework or network access is used by the checker. The schema has no
+external references. FFmpeg is needed for `--media`, the
+encoder and its tests (skipped when absent), and the reference media, not to
+parse the format or run the core tests.
 
 | Level | Supplied Checker |
 | --- | --- |
@@ -34,12 +65,13 @@ reference media, not to parse the format or run the core tests.
 | Semantics | References, exact timing, source lineage, layout, coverage |
 | Integrity | Local file length, SHA-256, PNG header dimensions |
 | Text | Exact projection of current sheet records |
-| Source resolution | Not checked; requires stream and sample decoding |
-| Derivative reproduction | Not checked; requires the recorded media pipeline |
+| Source resolution | With `--media`: video and audio track records, frame ordinals and PTS, audio ranges, PNG images. Data streams unsupported |
+| Derivative reproduction | With `--media`: previews and sheets written by `encode.py`, compared as exact RGB. Other pipelines unsupported |
 
 Exit status is `0` for completed checks without failures, `1` for failure, and
-`2` for an unsupported required extension. A linked source can be `unavailable`
-with exit status `0`; callers MUST inspect the level results rather than equating
+`2` for something that could not be verified (an unsupported required extension,
+or with `--media` an unsupported or unavailable media level). Without `--media`, a
+linked source can be `unavailable` with exit status `0`; callers MUST inspect the level results rather than equating
 zero with complete verification. Integrity checks are not full PNG decoding.
 
 This is not a hardened untrusted-input service. Readers still need resource
@@ -49,7 +81,7 @@ and processing-history claims cannot be established by structural validation.
 ## Remaining Scope
 
 The sealed core is ready for implementation review, not a compatibility promise.
-Independent readers, a general media writer, seek-versus-sequential decode tests,
+Independent readers, a writer beyond the video-file case, seek-versus-sequential decode tests,
 and a broader codec/timing fixture corpus are needed before stabilization.
 Live publication, archive-native indexing, editorial timelines, stereo, pose,
 and other specialized media features need separately specified extensions.
