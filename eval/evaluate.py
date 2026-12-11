@@ -2,7 +2,7 @@
 """Change-over-time questions on generated clips: opsis sheet vs one frame vs loose frames.
 
     python3 evaluate.py prepare WORKDIR [R,G,B]  # clips, packages, requests.json, truth.json
-    (answer WORKDIR/requests.json with a model, e.g. vlm_comfy.py)
+    (answer WORKDIR/requests.json with a model, vlm_run.py)
     python3 evaluate.py score WORKDIR ANSWERS.json
 
 Standard library plus FFmpeg. Everything is seeded, so `prepare` is repeatable.

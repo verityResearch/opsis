@@ -29,7 +29,11 @@ The package holds an unchanged copy of the input, up to `--tiles` frames chosen 
 uniform time as full-resolution PNG previews, and one sheet with its text per
 video stream. `--select change` instead keeps the first and last frame and then
 repeatedly the frame whose 64x36 RGB thumbnail differs most from those already
-chosen. `check --media` repeats either selection and fails on different tiles. The output directory must be new or empty.
+chosen. `check --media` repeats either selection and fails on different tiles
+(under a different FFmpeg version it reports "unsupported" instead). The output
+directory must be new or empty. Neither option has been shown to improve a model's
+answers in a confirmatory test; see [the evaluation](../../eval/PREREG.md), which
+is outside this self-contained directory.
 
 What the encoder does not do:
 
@@ -88,3 +92,7 @@ Independent readers, a writer beyond the video-file case, seek-versus-sequential
 and a broader codec/timing fixture corpus are needed before stabilization.
 Live publication, archive-native indexing, editorial timelines, stereo, pose,
 and other specialized media features need separately specified extensions.
+
+## License
+
+MIT, as the `LICENSE` file at the repository root. Keep that notice when copying this directory.

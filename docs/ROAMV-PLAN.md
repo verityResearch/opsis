@@ -11,8 +11,10 @@ records the earlier baseline and the work needed to make the draft stable.
 
 The self-contained [spec/roamv](../spec/roamv/) directory now supplies a schema,
 checker for metadata, local integrity and text projection, negative tests, and
-real reference media. Source-frame resolution, derivative reproduction, a general
-encoder, and model-performance benchmarks remain unimplemented. Planned paths
+real reference media. Since this plan was written, a first video-file encoder with
+source-frame resolution and reproduction of its own derivatives has been added. A
+general encoder and model-performance benchmarks beyond the small
+[evaluation](../eval/PREREG.md) remain unimplemented. Planned paths
 and record names below are historical suggestions, not the current schema.
 Legacy compositor and Unity repairs are an independent track, not gates for a
 general-purpose format implementation.

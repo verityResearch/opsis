@@ -54,3 +54,7 @@ exploratory; a fair confirmation needs new clips.
 | run 1 (pre-registered) | 23 | 27 | 27 | 28 | 23 |
 | run 2 (post-hoc) | 23 | 27 | 27 | 35 | 24 |
 | run 3 (post-hoc) | 23 | 28 | 27 | 33 | 28 |
+
+Run 1 compared with one frame: `sheet_change` 23 against `single` 23, `sheet_uniform` 27 against 23.
+The history of this directory was tidied before publication, so the commit order here is not
+independent proof that the protocol preceded the run.
