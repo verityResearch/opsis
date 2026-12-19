@@ -152,7 +152,8 @@ position can drive `opsis.py` directly.
 The proposed video extension is described in the [ROAMV design draft](ROAMV-DESIGN.md),
 with research references, source and timing contracts, sampling policies, and reader behavior.
 The [implementation plan](ROAMV-PLAN.md) records current counterexamples and staged
-validation. ROAMV is a proposal; this repository currently implements the opsis primitive.
+validation. ROAMV is a draft with a checker and an encoder under `spec/roamv/`; the opsis
+primitive described here is kept beside it as a legacy experiment.
 
 ## Provenance
 
