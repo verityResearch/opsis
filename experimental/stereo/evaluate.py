@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""python3 -B evaluate.py prepare WORK | score WORK answers.json"""
+"""python3 -B evaluate.py prepare WORK [SUPPORT] | score WORK answers.json
+
+SUPPORT is the matcher's colour support: 0 for the plain census matcher that the reported model
+study used, absent for the current default in stereo.py. The value used is written to stereo.json."""
 import array
 import json
 import re
@@ -71,12 +74,12 @@ def window(values, x, y):
 
 
 def item(job):
-    work, kind, index, twin = job
+    work, kind, index, twin, support = job
     ident = f"{kind}-{index}-{twin}"
     objects, marks = R.scene(kind, index, twin)
     left, zl, ids = R.render(objects, 0.0)
     right, zr, _ = R.render(objects, R.BASELINE)
-    disp = S.match(left, right, R.W, R.H)
+    disp = S.match(left, right, R.W, R.H, support)
     points = {k: pick(ids, v) for k, v in marks.items()}
     answer = min(points, key=lambda k: zl[points[k][1] * R.W + points[k][0]])
 
@@ -117,9 +120,9 @@ def item(job):
                        algorithm=algo, stats=stats, left_crc=zlib.crc32(left))
 
 
-def prepare(work):
+def prepare(work, support=S.SUPPORT):
     work.mkdir(parents=True, exist_ok=True)
-    jobs = [(work, k, i, t) for k in R.KINDS for i in range(BASES) for t in (0, 1)]
+    jobs = [(work, k, i, t, support) for k in R.KINDS for i in range(BASES) for t in (0, 1)]
     with Pool() as pool:
         truth = dict(pool.map(item, jobs, chunksize=1))
     requests = []
@@ -131,7 +134,7 @@ def prepare(work):
                                  images=[f"{ident}-{n}.png" for n in ["marked"] + second]))
     (work / "requests.json").write_text(json.dumps(requests))
     sidecar = dict(format="opsis-stereo-sidecar/0", width=R.W, height=R.H, focal_px=R.F, baseline=R.BASELINE,
-                   dominant_eye="left", disparity_file="<id>-disparity.u16z: zlib, uint16 LE, pixels*256, 0 = unknown",
+                   dominant_eye="left", matcher_support=support, disparity_file="<id>-disparity.u16z: zlib, uint16 LE, pixels*256, 0 = unknown",
                    depth_tile="gray = disparity*255/%d, red = unknown" % S.MAXD, items=truth)
     (work / "stereo.json").write_text(json.dumps(sidecar, indent=1))
 
@@ -180,6 +183,6 @@ def score(work, answers_path):
 
 if __name__ == "__main__":
     if sys.argv[1] == "prepare":
-        prepare(Path(sys.argv[2]).resolve())
+        prepare(Path(sys.argv[2]).resolve(), *map(float, sys.argv[3:4]))
     else:
         score(Path(sys.argv[2]), sys.argv[3])

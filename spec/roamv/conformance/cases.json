@@ -1,0 +1,1155 @@
+[
+ {
+  "file": "valid/minimal.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/summary.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/linked.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/large-times.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/repeated-time-in-order.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/unknown-time-without-sheets.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/unmeasured-uncertainty.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/optional-extension.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/open-annotation-data.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/audio-only.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/image-only.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/awkward-text.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/number-beyond-binary64.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/integers-written-as-decimals.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/linked-with-local-assets.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/two-records-one-path.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/audio-ranges-from-one-index.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/preview-derived-from-an-image.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/audio-range-of-unknown-time.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/data-stream-with-records.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/audio-times-not-in-index-order.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/path-through-another-path.json",
+  "result": "pass"
+ },
+ {
+  "file": "valid/two-sheets-one-coverage-record.json",
+  "result": "pass"
+ },
+ {
+  "file": "invalid/json/duplicate_key.1.json",
+  "level": "json",
+  "result": "fail",
+  "code": "duplicate_key"
+ },
+ {
+  "file": "invalid/json/duplicate_key.2.json",
+  "level": "json",
+  "result": "fail",
+  "code": "duplicate_key"
+ },
+ {
+  "file": "invalid/json/nonfinite_number.1.json",
+  "level": "json",
+  "result": "fail",
+  "code": "nonfinite_number"
+ },
+ {
+  "file": "invalid/json/nonfinite_number.2.json",
+  "level": "json",
+  "result": "fail",
+  "code": "nonfinite_number"
+ },
+ {
+  "file": "invalid/json/invalid_unicode.1.json",
+  "level": "json",
+  "result": "fail",
+  "code": "invalid_unicode"
+ },
+ {
+  "file": "invalid/json/byte_order_mark.1.json",
+  "level": "json",
+  "result": "fail",
+  "code": "byte_order_mark"
+ },
+ {
+  "file": "invalid/json/nonfinite_number.3.json",
+  "level": "json",
+  "result": "fail",
+  "code": "nonfinite_number"
+ },
+ {
+  "file": "invalid/json/invalid_unicode.2.json",
+  "level": "json",
+  "result": "fail",
+  "code": "invalid_unicode"
+ },
+ {
+  "file": "invalid/json/invalid_unicode.3.json",
+  "level": "json",
+  "result": "fail",
+  "code": "invalid_unicode"
+ },
+ {
+  "file": "invalid/json/invalid_unicode.4.json",
+  "level": "json",
+  "result": "fail",
+  "code": "invalid_unicode"
+ },
+ {
+  "file": "invalid/json/invalid_unicode.5.json",
+  "level": "json",
+  "result": "fail",
+  "code": "invalid_unicode"
+ },
+ {
+  "file": "invalid/json/json_syntax.1.json",
+  "level": "json",
+  "result": "fail",
+  "code": "json_syntax"
+ },
+ {
+  "file": "invalid/json/json_syntax.2.json",
+  "level": "json",
+  "result": "fail",
+  "code": "json_syntax"
+ },
+ {
+  "file": "invalid/json/json_syntax.3.json",
+  "level": "json",
+  "result": "fail",
+  "code": "json_syntax"
+ },
+ {
+  "file": "invalid/json/json_syntax.4.json",
+  "level": "json",
+  "result": "fail",
+  "code": "json_syntax"
+ },
+ {
+  "file": "invalid/json/json_syntax.5.json",
+  "level": "json",
+  "result": "fail",
+  "code": "json_syntax"
+ },
+ {
+  "file": "invalid/json/duplicate_key.3.json",
+  "level": "json",
+  "result": "fail",
+  "code": "duplicate_key"
+ },
+ {
+  "file": "invalid/semantics/dangling_reference.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "dangling_reference",
+  "about": "samples/first/stream = \"absent\""
+ },
+ {
+  "file": "invalid/schema/schema.1.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/first/native/pts = 0"
+ },
+ {
+  "file": "invalid/schema/schema.2.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/first/native/pts = \"0\\n\""
+ },
+ {
+  "file": "invalid/schema/schema.3.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/first/time/n = \"-0\""
+ },
+ {
+  "file": "invalid/schema/schema.4.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/first/time/d = \"0\""
+ },
+ {
+  "file": "invalid/semantics/rational_not_reduced.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "rational_not_reduced",
+  "about": "samples/first/time/d = \"2\""
+ },
+ {
+  "file": "invalid/semantics/mapped_time.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapped_time",
+  "about": "samples/last/time = {\"n\": \"1\", \"d\": \"2\"}"
+ },
+ {
+  "file": "invalid/semantics/duplicate_native_sample.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "duplicate_native_sample",
+  "about": "samples/last/native/ordinal = \"0\""
+ },
+ {
+  "file": "invalid/schema/schema.5.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/tone-window/native/count = \"-1\""
+ },
+ {
+  "file": "invalid/semantics/mapping_outside_domain.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_outside_domain",
+  "about": "time_maps/video-time/end_pts = \"12000\""
+ },
+ {
+  "file": "invalid/semantics/uncertainty_bound.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "uncertainty_bound",
+  "about": "time_maps/video-time/uncertainty = {\"n\": \"1\", \"d\": \"100\"}"
+ },
+ {
+  "file": "invalid/semantics/interval_order.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "interval_order",
+  "about": "spans/whole/end = {\"n\": \"0\", \"d\": \"1\"}"
+ },
+ {
+  "file": "invalid/semantics/span_cycle.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "span_cycle",
+  "about": "spans/whole/children = [\"whole\"]"
+ },
+ {
+  "file": "invalid/semantics/asset_path.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"../source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"media/../source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/self_hash.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "self_hash",
+  "about": "assets/source/location/path = \"manifest.json\""
+ },
+ {
+  "file": "invalid/schema/schema.6.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/source/location = {\"uri\": \"https://example.invalid/\\nsource.mp4\"}"
+ },
+ {
+  "file": "invalid/schema/schema.7.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/first-image/media_type = \"IMAGE/PNG\""
+ },
+ {
+  "file": "invalid/semantics/asset_cycle.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_cycle",
+  "about": "processes/render/inputs = [\"sheet-image\"]"
+ },
+ {
+  "file": "invalid/semantics/sheet_assets.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_assets",
+  "about": "assets/sheet-text/media_type = \"application/octet-stream\""
+ },
+ {
+  "file": "invalid/semantics/sheet_dimensions.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_dimensions",
+  "about": "sheets/overview/layout/columns = 3"
+ },
+ {
+  "file": "invalid/semantics/tile_cell.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "tile_cell",
+  "about": "sheets/overview/tiles/1/cell = 2"
+ },
+ {
+  "file": "invalid/semantics/content_rect.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "content_rect",
+  "about": "sheets/overview/tiles/1/content_rect = [0, 0, 161, 90]"
+ },
+ {
+  "file": "invalid/semantics/source_rect.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "source_rect",
+  "about": "sheets/overview/tiles/1/source_rect = [0, 0, 161, 90]"
+ },
+ {
+  "file": "invalid/semantics/tile_budget.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "tile_budget",
+  "about": "sheets/overview/selection/tile_budget = 1"
+ },
+ {
+  "file": "invalid/schema/schema.8.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "sheets/overview/selection/unmet = [\"event omitted\"]"
+ },
+ {
+  "file": "invalid/semantics/coverage_gap.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "coverage_gap",
+  "about": "coverage/video-preview/max_selected_gap = {\"n\": \"1\", \"d\": \"100\"}"
+ },
+ {
+  "file": "invalid/schema/schema.9.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "coverage/video-preview/analysis = \"sampled\""
+ },
+ {
+  "file": "invalid/semantics/index_input.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "index_input",
+  "about": "processes/index/inputs = []"
+ },
+ {
+  "file": "invalid/semantics/index_process.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "index_process",
+  "about": "samples/first/process = \"describe\""
+ },
+ {
+  "file": "invalid/semantics/local_asset_required.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "local_asset_required",
+  "about": "assets/source/location = {\"uri\": \"https://example.invalid/source.mp4\"}"
+ },
+ {
+  "file": "invalid/semantics/mapping_domain.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_domain",
+  "about": "time_maps/video-time/start_pts = \"20000\""
+ },
+ {
+  "file": "invalid/semantics/missing_time_base.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "missing_time_base",
+  "about": "streams/video/time_base = null"
+ },
+ {
+  "file": "invalid/semantics/preview_encoding.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "preview_encoding",
+  "about": "assets/first-image/media_type = \"image/jpeg\""
+ },
+ {
+  "file": "invalid/semantics/preview_source.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "preview_source",
+  "about": "processes/extract/inputs = []"
+ },
+ {
+  "file": "invalid/semantics/render_input.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "render_input",
+  "about": "processes/render/inputs = [\"first-image\"]"
+ },
+ {
+  "file": "invalid/semantics/render_process.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "render_process",
+  "about": "sheets/overview/render_process = \"extract\""
+ },
+ {
+  "file": "invalid/semantics/sample_kind.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_kind",
+  "about": "samples/first/stream = \"audio\""
+ },
+ {
+  "file": "invalid/semantics/selection_order.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "selection_order",
+  "about": "coverage/video-preview/selected_samples = [\"last\", \"first\"]"
+ },
+ {
+  "file": "invalid/semantics/sample_scope.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_scope",
+  "about": "coverage/video-preview/selected_samples = [\"first\", \"tone-window\"]"
+ },
+ {
+  "file": "invalid/semantics/extension_payload_missing.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "extension_payload_missing",
+  "about": "required_extensions = [\"org.example.absent.v1\"]"
+ },
+ {
+  "file": "invalid/schema/schema.10.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/first/not_a_field = 1"
+ },
+ {
+  "file": "invalid/schema/schema.11.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "samples/first/time_basis = \"guessed\""
+ },
+ {
+  "file": "invalid/schema/schema.12.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "format = \"ROAMX\""
+ },
+ {
+  "file": "invalid/schema/schema.13.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/source/location = {\"path\": \"media/source.mp4\", \"uri\": \"https://example.invalid/a\"}"
+ },
+ {
+  "file": "invalid/schema/schema.14.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/source/location = {}"
+ },
+ {
+  "file": "invalid/schema/schema.15.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "sheets/overview/layout/gap = -1"
+ },
+ {
+  "file": "invalid/schema/schema.16.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "spans/whole/streams = [\"video\", \"video\"]"
+ },
+ {
+  "file": "invalid/schema/schema.17.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "sheets/overview/tiles = [{\"cell\": 0, \"sample\": \"first\", \"content_rect\": [0, 0, 160, 90], \"source_rect\": null}]"
+ },
+ {
+  "file": "invalid/schema/schema.18.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/source/location = {\"uri\": \"https://example.invalid/a\\u0085b\"}"
+ },
+ {
+  "file": "invalid/schema/schema.19.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/source/location = {\"uri\": \"https://example.invalid/a\\ufeffb\"}"
+ },
+ {
+  "file": "invalid/schema/schema.20.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "assets/source/location = {\"uri\": \"https://example.invalid/a\\u00a0b\"}"
+ },
+ {
+  "file": "invalid/semantics/dangling_reference.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "dangling_reference",
+  "about": "spans/whole/process = \"absent\""
+ },
+ {
+  "file": "invalid/semantics/dangling_reference.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "dangling_reference",
+  "about": "sheets/overview/image = \"absent\""
+ },
+ {
+  "file": "invalid/semantics/dangling_reference.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "dangling_reference",
+  "about": "annotations/tone/targets = [{\"type\": \"sample\", \"id\": \"absent\"}]"
+ },
+ {
+  "file": "invalid/semantics/asset_path.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"media/sou\\u0085rce.mp4\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"/media/source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.5.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"media\\\\source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/interval_order.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "interval_order",
+  "about": "coverage/video-preview/issues/0/interval = {\"start\": {\"n\": \"1\", \"d\": \"1\"}, \"end\": {\"n\": \"0\", \"d\": \"1\"}}"
+ },
+ {
+  "file": "invalid/semantics/mapping_outside_domain.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_outside_domain",
+  "about": "time_maps/video-time/start_pts = \"1\""
+ },
+ {
+  "file": "invalid/semantics/sheet_assets.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_assets",
+  "about": "assets/sheet-image/media_type = \"image/jpeg\""
+ },
+ {
+  "file": "invalid/semantics/index_process.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "index_process",
+  "about": "streams/video/process = \"describe\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.6.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"media//source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.7.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"./media/source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.8.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"media/c:source.mp4\""
+ },
+ {
+  "file": "invalid/semantics/asset_path.9.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_path",
+  "about": "assets/source/location/path = \"media/sou\\u0007rce.mp4\""
+ },
+ {
+  "file": "invalid/semantics/local_asset_required.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "local_asset_required",
+  "about": "assets/source/location = {\"unavailable\": \"withheld\"}"
+ },
+ {
+  "file": "invalid/semantics/uncertainty_bound.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "uncertainty_bound",
+  "about": "time_maps/video-time/uncertainty = null"
+ },
+ {
+  "file": "invalid/semantics/dangling_reference.5.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "dangling_reference",
+  "about": "samples/first/stream = \"whole\""
+ },
+ {
+  "file": "invalid/semantics/rational_not_reduced.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "rational_not_reduced",
+  "about": "time_maps/video-time/rate = {\"n\": \"2\", \"d\": \"2\"}"
+ },
+ {
+  "file": "invalid/semantics/child_containment.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "child_containment",
+  "about": "child containment"
+ },
+ {
+  "file": "invalid/semantics/coverage_stream.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "coverage_stream",
+  "about": "coverage stream"
+ },
+ {
+  "file": "invalid/semantics/crop_requires_preview.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "crop_requires_preview",
+  "about": "crop requires preview"
+ },
+ {
+  "file": "invalid/semantics/cell_order.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "cell_order",
+  "about": "cell order"
+ },
+ {
+  "file": "invalid/semantics/image_stream.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "image_stream",
+  "about": "image stream"
+ },
+ {
+  "file": "invalid/semantics/duplicate_tile_sample.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "duplicate_tile_sample",
+  "about": "duplicate tile sample"
+ },
+ {
+  "file": "invalid/semantics/missing_sheet_coverage.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "missing_sheet_coverage",
+  "about": "missing sheet coverage"
+ },
+ {
+  "file": "invalid/semantics/issue_outside_span.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "issue_outside_span",
+  "about": "issue outside span"
+ },
+ {
+  "file": "invalid/semantics/sample_outside_span.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_outside_span",
+  "about": "sample outside span"
+ },
+ {
+  "file": "invalid/semantics/mapping_overlap.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_overlap",
+  "about": "mapping overlap"
+ },
+ {
+  "file": "invalid/semantics/mapping_source.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_source",
+  "about": "mapping source"
+ },
+ {
+  "file": "invalid/semantics/tied_presentation_order.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "tied_presentation_order",
+  "about": "tied presentation order"
+ },
+ {
+  "file": "invalid/semantics/tile_time_order.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "tile_time_order",
+  "about": "tile time order"
+ },
+ {
+  "file": "invalid/semantics/sheet_coverage.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_coverage",
+  "about": "sheet coverage"
+ },
+ {
+  "file": "invalid/semantics/unaligned_sample.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "unaligned_sample",
+  "about": "unaligned sample"
+ },
+ {
+  "file": "invalid/semantics/analysis_outside_span.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "analysis_outside_span",
+  "about": "analysis outside span"
+ },
+ {
+  "file": "invalid/semantics/analysis_overlap.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "analysis_overlap",
+  "about": "analysis overlap"
+ },
+ {
+  "file": "invalid/semantics/sheet_coverage.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_coverage",
+  "about": "coverage of a stream not shown"
+ },
+ {
+  "file": "invalid/semantics/sheet_coverage.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_coverage",
+  "about": "coverage of another span"
+ },
+ {
+  "file": "invalid/semantics/missing_time_base.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "missing_time_base",
+  "about": "time map without a time base"
+ },
+ {
+  "file": "invalid/semantics/duplicate_native_sample.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "duplicate_native_sample",
+  "about": "second image sample"
+ },
+ {
+  "file": "invalid/schema/schema.21.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "missing required field"
+ },
+ {
+  "file": "invalid/schema/schema.22.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "annotation without content"
+ },
+ {
+  "file": "invalid/semantics/local_asset_required.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "local_asset_required",
+  "about": "derived asset not local"
+ },
+ {
+  "file": "invalid/semantics/image_stream.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "image_stream",
+  "about": "image stream locator"
+ },
+ {
+  "file": "invalid/semantics/image_stream.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "image_stream",
+  "about": "image stream over text"
+ },
+ {
+  "file": "invalid/semantics/mapping_overlap.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_overlap",
+  "about": "mapping overlap in part"
+ },
+ {
+  "file": "invalid/semantics/mapping_domain.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_domain",
+  "about": "empty mapping domain"
+ },
+ {
+  "file": "invalid/semantics/mapping_source.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_source",
+  "about": "mapped sample without pts"
+ },
+ {
+  "file": "invalid/semantics/mapping_source.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_source",
+  "about": "time map of another epoch"
+ },
+ {
+  "file": "invalid/semantics/cell_order.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "cell_order",
+  "about": "cell used twice"
+ },
+ {
+  "file": "invalid/semantics/presentation_order.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "presentation_order",
+  "about": "presentation order"
+ },
+ {
+  "file": "invalid/semantics/child_containment.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "child_containment",
+  "about": "child streams"
+ },
+ {
+  "file": "invalid/semantics/duplicate_native_sample.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "duplicate_native_sample",
+  "about": "audio range named twice"
+ },
+ {
+  "file": "invalid/semantics/contradictory_locator.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "contradictory_locator",
+  "about": "contradictory locator"
+ },
+ {
+  "file": "invalid/semantics/sheet_assets.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_assets",
+  "about": "sheet text not derived"
+ },
+ {
+  "file": "invalid/semantics/sheet_coverage.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_coverage",
+  "about": "two coverage records for one stream"
+ },
+ {
+  "file": "invalid/semantics/coverage_gap.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "coverage_gap",
+  "about": "gap without selected samples"
+ },
+ {
+  "file": "invalid/semantics/issue_outside_span.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "issue_outside_span",
+  "about": "sheet issue outside span"
+ },
+ {
+  "file": "invalid/semantics/interval_order.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "interval_order",
+  "about": "span without duration"
+ },
+ {
+  "file": "invalid/semantics/asset_cycle.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "asset_cycle",
+  "about": "asset cycle alone"
+ },
+ {
+  "file": "invalid/semantics/sample_kind.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_kind",
+  "about": "sample kind alone"
+ },
+ {
+  "file": "invalid/semantics/mapped_time.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapped_time",
+  "about": "mapped time alone"
+ },
+ {
+  "file": "invalid/semantics/sheet_assets.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_assets",
+  "about": "sheet image not derived"
+ },
+ {
+  "file": "invalid/semantics/sample_scope.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_scope",
+  "about": "sample scope alone"
+ },
+ {
+  "file": "invalid/semantics/sample_outside_span.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_outside_span",
+  "about": "sample at span end"
+ },
+ {
+  "file": "invalid/semantics/unaligned_sample.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "unaligned_sample",
+  "about": "unknown time in coverage"
+ },
+ {
+  "file": "invalid/semantics/selection_order.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "selection_order",
+  "about": "selection out of time order"
+ },
+ {
+  "file": "invalid/semantics/visual_sample.1.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "visual_sample",
+  "about": "visual sample"
+ },
+ {
+  "file": "invalid/semantics/contradictory_locator.2.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "contradictory_locator",
+  "about": "one index with and without pts"
+ },
+ {
+  "file": "invalid/semantics/contradictory_locator.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "contradictory_locator",
+  "about": "one index at two times"
+ },
+ {
+  "file": "invalid/semantics/interval_order.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "interval_order",
+  "about": "inverted analysed interval"
+ },
+ {
+  "file": "invalid/semantics/mapping_source.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "mapping_source",
+  "about": "mapped image sample"
+ },
+ {
+  "file": "invalid/semantics/duplicate_native_sample.4.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "duplicate_native_sample",
+  "about": "record named twice"
+ },
+ {
+  "file": "invalid/semantics/sample_scope.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sample_scope",
+  "about": "analysed sample of another stream"
+ },
+ {
+  "file": "invalid/semantics/unaligned_sample.3.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "unaligned_sample",
+  "about": "analysed sample of unknown time"
+ },
+ {
+  "file": "invalid/semantics/sheet_coverage.5.json",
+  "level": "semantics",
+  "result": "fail",
+  "code": "sheet_coverage",
+  "about": "shared coverage record unequal"
+ },
+ {
+  "file": "invalid/schema/schema.23.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "sheets/overview/layout/columns = 2.0000000000000000000000000001"
+ },
+ {
+  "file": "invalid/schema/schema.24.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "streams/video/locator/index = 1e-400"
+ },
+ {
+  "file": "invalid/schema/schema.25.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "sheets/overview/layout/gap = 2.5"
+ },
+ {
+  "file": "invalid/schema/schema.26.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "sheets/overview/layout/tile_width = 1e10"
+ },
+ {
+  "file": "invalid/schema/schema.27.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "the file holds an array, not an object"
+ },
+ {
+  "file": "invalid/schema/schema.28.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "the file holds null, not an object"
+ },
+ {
+  "file": "invalid/schema/schema.29.json",
+  "level": "schema",
+  "result": "fail",
+  "code": "schema",
+  "about": "the file holds a string, not an object"
+ },
+ {
+  "file": "unsupported/semantics/unsupported_extension.1.json",
+  "level": "semantics",
+  "result": "unsupported",
+  "code": "unsupported_extension",
+  "about": "unsupported extension"
+ },
+ {
+  "file": "unsupported/semantics/unsupported_extension.2.json",
+  "level": "semantics",
+  "result": "unsupported",
+  "code": "unsupported_extension",
+  "about": "extension payload in a record"
+ },
+ {
+  "file": "unsupported/semantics/unsupported_extension.3.json",
+  "level": "semantics",
+  "result": "unsupported",
+  "code": "unsupported_extension",
+  "about": "unsupported extension and an error"
+ }
+]

@@ -12,7 +12,10 @@ records the earlier baseline and the work needed to make the draft stable.
 The self-contained [spec/roamv](../spec/roamv/) directory now supplies a schema,
 checker for metadata, local integrity and text projection, negative tests, and
 real reference media. Since this plan was written, a first video-file encoder with
-source-frame resolution and reproduction of its own derivatives has been added. A
+source-frame resolution and reproduction of its own derivatives has been added,
+and then audited and reworked: see [UPGRADE-PLAN.md](UPGRADE-PLAN.md) for the reader
+operations, conformance files, second reader and reproducible pixel pipeline that
+followed. A
 general encoder and model-performance benchmarks beyond the small
 [evaluation](../eval/PREREG.md) remain unimplemented. Planned paths
 and record names below are historical suggestions, not the current schema.

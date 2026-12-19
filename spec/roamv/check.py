@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 from decimal import Decimal
 from fractions import Fraction
+import functools
 import hashlib
 import json
 import math
@@ -20,6 +21,10 @@ COLLECTIONS = (
     "annotations", "processes",
 )
 SCHEMA_PATH = Path(__file__).with_name("manifest.schema.json")
+# Sizes beyond which this checker reports "unsupported" instead of working on the input.
+MAX_MANIFEST_BYTES = 64 * 1024 * 1024
+MAX_RECORDS = 1_000_000
+MAX_DIGITS = 1000
 
 
 class InvalidManifest(ValueError):
@@ -28,7 +33,11 @@ class InvalidManifest(ValueError):
         super().__init__(f"{code}: {detail}")
 
 
-class UnsupportedExtension(InvalidManifest):
+class Unsupported(InvalidManifest):
+    """Possibly valid, but outside what this checker handles: reported as unsupported, not as a failure."""
+
+
+class UnsupportedExtension(Unsupported):
     pass
 
 
@@ -38,6 +47,11 @@ def require(condition: bool, code: str, detail: str) -> None:
 
 
 def strict_load(path: Path) -> dict:
+    return strict_loads(path.read_bytes(), str(path))
+
+
+def strict_loads(raw: bytes, name: str = "manifest") -> dict:
+    """Parse the bytes of a manifest. A caller that also hashes the manifest hashes these same bytes."""
     def object_pairs(pairs):
         value = {}
         for key, item in pairs:
@@ -67,10 +81,16 @@ def strict_load(path: Path) -> dict:
             for item in value:
                 strings(item)
 
-    raw = path.read_bytes()
-    require(not raw.startswith(b"\xef\xbb\xbf"), "byte_order_mark", str(path))
-    value = json.loads(raw.decode("utf-8"), object_pairs_hook=object_pairs,
-                       parse_constant=constant, parse_float=number)
+    require(not raw.startswith(b"\xef\xbb\xbf"), "byte_order_mark", name)
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise InvalidManifest("invalid_unicode", f"{name}: not UTF-8 at byte {error.start}") from None
+    try:
+        value = json.loads(text, object_pairs_hook=object_pairs, parse_constant=constant, parse_float=number)
+    except json.JSONDecodeError as error:
+        raise InvalidManifest("json_syntax", f"{name}: {error.msg} at line {error.lineno}, "
+                                             f"column {error.colno}") from None
     strings(value)
     return value
 
@@ -87,12 +107,60 @@ def interval(value: dict) -> tuple[Fraction, Fraction]:
     return start, end
 
 
-def validate_schema(manifest: dict) -> None:
+@functools.lru_cache(maxsize=1)
+def _integer_keys() -> frozenset:
+    """Names of the fields that the schema defines as integer strings, such as `pts` and `n`."""
+    kinds = {"integerString", "unsignedString", "positiveString", "nullableInteger"}
+    found, pending = set(), [strict_load(SCHEMA_PATH)]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            for key, sub in node.get("properties", {}).items():
+                if isinstance(sub, dict) and sub.get("$ref", "").rsplit("/", 1)[-1] in kinds:
+                    found.add(key)
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+    return frozenset(found)
+
+
+def within_limits(manifest) -> None:
+    """Refuse sizes this checker does not work on, before any rule is applied to them.
+
+    The digit limit concerns integer strings of core records only. Free text and the open maps
+    (`parameters`, `extensions`, an annotation's `data`) may hold any digits.
+    """
+    if isinstance(manifest, dict):
+        records = sum(len(manifest[name]) for name in COLLECTIONS if isinstance(manifest.get(name), dict))
+        if records > MAX_RECORDS:
+            raise Unsupported("record_count", f"{records} records, limit {MAX_RECORDS}")
+    integers = _integer_keys()
+    pending = [manifest]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if isinstance(item, str):
+                    digits = item[1:] if item.startswith("-") else item
+                    if key in integers and len(digits) > MAX_DIGITS and digits.isdigit():
+                        raise Unsupported("integer_digits", f"{key}: {len(digits)} digits, limit {MAX_DIGITS}")
+                elif key not in ("parameters", "extensions", "data"):
+                    pending.append(item)
+        elif isinstance(value, list):
+            pending.extend(value)
+
+
+@functools.lru_cache(maxsize=1)
+def _validator():
     from jsonschema import Draft202012Validator  # the only third-party dependency
 
     schema = strict_load(SCHEMA_PATH)
     Draft202012Validator.check_schema(schema)
-    error = next(Draft202012Validator(schema).iter_errors(manifest), None)
+    return Draft202012Validator(schema)
+
+
+def validate_schema(manifest: dict) -> None:
+    error = next(_validator().iter_errors(manifest), None)
     if error:
         location = "/" + "/".join(map(str, error.absolute_path))
         raise InvalidManifest("schema", f"{location}: {error.message}")
@@ -128,7 +196,7 @@ def validate_semantics(manifest: dict, supported_extensions=()) -> None:
         if "path" in location:
             path = location["path"]
             require(not any(c in path for c in "\\:")
-                    and not any(ord(c) < 32 or ord(c) == 127 for c in path)
+                    and not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in path)
                     and all(p not in ("", ".", "..") for p in path.split("/")),
                     "asset_path", path)
             require(path != "manifest.json", "self_hash", asset_id)
@@ -191,6 +259,7 @@ def validate_semantics(manifest: dict, supported_extensions=()) -> None:
                     "mapping_overlap", f"{left[2]}, {right[2]}")
 
     native_keys = set()
+    audio_starts = {}
     frame_times = defaultdict(list)
     for sample_id, sample in tables["samples"].items():
         stream = ref("streams", sample["stream"])
@@ -205,6 +274,13 @@ def validate_semantics(manifest: dict, supported_extensions=()) -> None:
         native_keys.add(key)
         time = None if sample["time"] is None else rational(sample["time"])
         uncertainty = None if sample["uncertainty"] is None else rational(sample["uncertainty"])
+        if native["kind"] == "audio":  # two ranges from one index begin at one decoded sample frame
+            start = (sample["stream"], native["epoch"], native["index"])
+            pts, known = audio_starts.setdefault(start, (native["pts"], time))
+            require(pts == native["pts"] and (time is None or known is None or time == known),
+                    "contradictory_locator", sample_id)
+            if known is None:
+                audio_starts[start] = (pts, time)
         if sample["time_basis"] == "mapped":
             mapping = ref("time_maps", sample["time_map"])
             pts = native.get("pts")
@@ -374,7 +450,7 @@ def sheet_text(manifest: dict, sheet_id: str) -> str:
     def q(value):
         return f'{value["n"]}/{value["d"]}'
 
-    def j(value):
+    def j(value):  # for the strings, integers, null and arrays printed here this is RFC 8785 output
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
     def issue_lines(items, prefix="issue"):
@@ -406,6 +482,34 @@ def sheet_text(manifest: dict, sheet_id: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def local_asset(root: Path, asset_id: str, asset: dict) -> Path:
+    """The file of a local asset, once it is a regular file with the recorded length and hash.
+
+    For a PNG the header must also carry the recorded dimensions. The image is not decoded.
+    """
+    asset_path = root
+    for part in asset["location"]["path"].split("/"):
+        asset_path /= part
+        require(not asset_path.is_symlink(), "asset_symlink", asset_id)
+    info = asset_path.stat()
+    require(stat.S_ISREG(info.st_mode), "asset_not_file", asset_id)
+    require(info.st_size == int(asset["bytes"]), "asset_size", asset_id)
+    digest = hashlib.sha256()
+    with asset_path.open("rb") as handle:
+        header = handle.read(24)
+        digest.update(header)
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    require(digest.hexdigest() == asset["sha256"], "asset_hash", asset_id)
+    if asset["media_type"] == "image/png":
+        require(len(header) == 24 and header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR",
+                "png_header", asset_id)
+        width, height = struct.unpack(">II", header[16:24])
+        require(asset["dimensions"] == {"width": width, "height": height},
+                "image_dimensions", asset_id)
+    return asset_path
+
+
 def check_package(path: Path, media_checks: bool = False) -> dict:
     levels = {key: "not_checked" for key in (
         "json", "schema", "semantics", "integrity", "text",
@@ -415,7 +519,10 @@ def check_package(path: Path, media_checks: bool = False) -> dict:
     manifest_path = path / "manifest.json" if path.is_dir() else path
     level = "json"
     try:
+        if manifest_path.stat().st_size > MAX_MANIFEST_BYTES:
+            raise Unsupported("manifest_bytes", f"limit {MAX_MANIFEST_BYTES}")
         manifest = strict_load(manifest_path)
+        within_limits(manifest)
         levels[level] = "pass"
         level = "schema"
         validate_schema(manifest)
@@ -428,31 +535,10 @@ def check_package(path: Path, media_checks: bool = False) -> dict:
         root = manifest_path.parent.resolve()
         local = {}
         for asset_id, asset in manifest["assets"].items():
-            location = asset["location"]
-            if "path" not in location:
+            if "path" not in asset["location"]:
                 report["unavailable_assets"].append(asset_id)
                 continue
-            asset_path = root
-            for part in location["path"].split("/"):
-                asset_path /= part
-                require(not asset_path.is_symlink(), "asset_symlink", asset_id)
-            info = asset_path.stat()
-            require(stat.S_ISREG(info.st_mode), "asset_not_file", asset_id)
-            require(info.st_size == int(asset["bytes"]), "asset_size", asset_id)
-            digest = hashlib.sha256()
-            with asset_path.open("rb") as handle:
-                header = handle.read(24)
-                digest.update(header)
-                for block in iter(lambda: handle.read(1024 * 1024), b""):
-                    digest.update(block)
-            require(digest.hexdigest() == asset["sha256"], "asset_hash", asset_id)
-            if asset["media_type"] == "image/png":
-                require(len(header) == 24 and header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR",
-                        "png_header", asset_id)
-                width, height = struct.unpack(">II", header[16:24])
-                require(asset["dimensions"] == {"width": width, "height": height},
-                        "image_dimensions", asset_id)
-            local[asset_id] = asset_path
+            local[asset_id] = local_asset(root, asset_id, asset)
         levels[level] = "unavailable" if report["unavailable_assets"] else "pass"
         level = "text"
         for sheet_id, sheet in manifest.get("sheets", {}).items():
@@ -472,10 +558,13 @@ def check_package(path: Path, media_checks: bool = False) -> dict:
             except (verify.Unsupported, media.MediaUnavailable) as error:
                 levels[level] = "unsupported" if isinstance(error, verify.Unsupported) else "unavailable"
                 report["errors"].append({"level": level, "message": str(error)})
-    except UnsupportedExtension as error:
+    except Unsupported as error:
         levels[level] = "unsupported"
         report["errors"].append({"level": level, "message": str(error)})
-    except (ValueError, OSError, RecursionError) as error:
+    except RecursionError:
+        levels[level] = "unsupported"
+        report["errors"].append({"level": level, "message": "nesting: deeper than this checker handles"})
+    except (ValueError, OSError) as error:
         levels[level] = "fail"
         report["errors"].append({"level": level, "message": str(error)})
     return report

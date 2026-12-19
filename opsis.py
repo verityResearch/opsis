@@ -45,8 +45,8 @@ from __future__ import annotations
 import math
 import struct
 import zlib
-from dataclasses import dataclass, field
-from typing import Iterable, Sequence
+from dataclasses import dataclass
+from typing import Sequence
 
 __all__ = [
     "Tile", "Opsis", "select_by_travel", "grid_for", "compose", "write_png", "self_test",
@@ -248,7 +248,6 @@ def _synth(motion: str, i: int, n: int, w: int, h: int) -> bytes:
     buf = bytearray(w * h * 3)
     shift = int(f * 120) if motion == "sweep" else 0
     for y in range(h):
-        base = 70 if ((0 + shift) // 26) % 2 == 0 else 105
         for x in range(w):
             band = ((x + shift) // 26) % 2
             g = min(255, (70 if band == 0 else 105) + y * 40 // h)

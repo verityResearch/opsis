@@ -1,6 +1,7 @@
 # Reference Packages
 
-These packages are authored fixtures for `0.1.0-draft.1`. The source is generated
+These packages are authored fixtures for `0.1.0-draft.1`; the summary package is
+at revision `r2` (see [Reproduce the Media](#reproduce-the-media)). The source is generated
 test imagery with a generated tone, not camera footage. No Unity project, scene,
 position, or capture component is involved.
 
@@ -54,12 +55,16 @@ skip, exact RGB equality of source frames and previews, and every sheet pixel
 including its two-pixel separator. It is specific to this fixture, not a decoder
 for arbitrary packages, and does not change the general checker's reported levels.
 
-These checks passed with FFmpeg/ffprobe `6.1.1-3ubuntu5` on 2026-09-10: 26 core
-test methods, including table-driven invalid cases, and four media checks. Core
-tests additionally exercise audio-only and untimed image-only metadata, large
-timestamps, repeated PTS, uncertainty, corrupt files, and unknown extensions.
-All 30 checks also passed after copying the standalone draft directory outside
-the repository, with only its declared Python dependency and the media tools.
+These checks passed on 2026-12-19: the 111 tests that `discover` finds and the four
+media checks, under each of the twelve FFmpeg builds listed in the
+[README](../README.md#ffmpeg-builds), from 5.1.2 to 9.1. Core tests additionally
+exercise audio-only and untimed image-only metadata, large timestamps, repeated
+PTS, uncertainty, corrupt files, and unknown extensions. The same checks passed
+after copying the standalone draft directory outside the repository, with only its
+declared Python dependency, the media tools, and Node.js for the one test that
+runs the second reader. An earlier record, of 2026-09-10 under FFmpeg
+`6.1.1-3ubuntu5`, counted 26 core test methods and the four media checks; it
+predates the encoder and its tests.
 
 ## Reproduce the Media
 
@@ -81,8 +86,8 @@ ffmpeg -v error -nostdin \
   -x264-params b-adapt=0:scenecut=0 -c:a aac -b:a 64k \
   -t 1 -movflags +faststart -map_metadata -1 media/source.mp4
 
-ffmpeg -v error -nostdin -i media/source.mp4 -map 0:v:0 \
-  -vf 'select=eq(n\,0)+eq(n\,3),format=rgb24' \
+ffmpeg -v error -nostdin -noautorotate -i media/source.mp4 -map 0:v:0 \
+  -vf 'select=eq(n\,0)+eq(n\,3),scale=flags=accurate_rnd+full_chroma_int+bitexact,format=rgb24' \
   -fps_mode passthrough -threads:v 1 images/frame-%d.png
 
 ffmpeg -v error -nostdin \
@@ -91,7 +96,17 @@ ffmpeg -v error -nostdin \
   -frames:v 1 -threads:v 1 images/overview.png
 ```
 
-Builds, codec libraries, and decoder defaults can change encoded bytes or pixels.
+The previews and the sheet were regenerated on 2026-12-19 with the scaler options
+shown, and the summary package became revision `r2`. With FFmpeg's default
+conversion the previews differed between x86-64 and arm64 builds of one FFmpeg
+version, so the fixture's own media check failed on arm64. With these options the
+extraction gave the same pixels under every build listed in the
+[README](../README.md#ffmpeg-builds). FFmpeg 9.1 needs `:in_chroma_loc=center`
+added to the `scale` options to give them; earlier releases do not know that
+option and behave that way without it.
+
+Builds, codec libraries, and decoder defaults can still change encoded bytes: the
+first command need not reproduce `source.mp4` byte for byte.
 Regenerated media is not assumed byte-identical: compare it, and update hashes,
 recorded processing details, and revision if making a new package. Text is
 generated from the authoritative records using `check.sheet_text`; its asset

@@ -1,0 +1,453 @@
+{
+  "format": "ROAMV",
+  "version": "0.1.0-draft.1",
+  "id": "pipeline1-size-change",
+  "revision": "r1",
+  "time_unit": "second",
+  "source_mode": "embedded",
+  "required_extensions": [],
+  "entrypoints": [
+    "whole"
+  ],
+  "assets": {
+    "source": {
+      "role": "source",
+      "origin": "generated",
+      "media_type": "video/mp2t",
+      "bytes": "13160",
+      "sha256": "66fd1f3bfce494dfdfe0abf8d91ba55c1c7a4a2443360b6e7253783e94e75a54",
+      "location": {
+        "path": "media/source.ts"
+      }
+    },
+    "video-f0-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "146",
+      "sha256": "2b9cd59000d5a935cd4a0417b08385f09d54c109480c19f0fb2b972db13bada0",
+      "location": {
+        "path": "images/video-f0.png"
+      }
+    },
+    "video-f6-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "147",
+      "sha256": "3e28d79bd24d54ece106e2b02e82cab284a840178b008c95aab813f659c5d257",
+      "location": {
+        "path": "images/video-f6.png"
+      }
+    },
+    "video-f12-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "145",
+      "sha256": "a795af651e0060cac9f158bd16aeb15124e433d627ae778c600b7c5abe3a9b3a",
+      "location": {
+        "path": "images/video-f12.png"
+      }
+    },
+    "video-f19-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "147",
+      "sha256": "0ffb73c1e640950e1fc0b0a34f8194535080041bb07fb2cd740c335e9d219126",
+      "location": {
+        "path": "images/video-f19.png"
+      }
+    },
+    "overview-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "overview-render",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 130,
+        "height": 74
+      },
+      "bytes": "235",
+      "sha256": "eda7aec6594d1cfcc92cbc56dc3b5e821722292dbd6781c1b787810fdd48c94b",
+      "location": {
+        "path": "images/overview.png"
+      }
+    },
+    "overview-text": {
+      "role": "derived",
+      "media_type": "text/plain",
+      "process": "overview-text-projection",
+      "bytes": "934",
+      "sha256": "def860f3c942b6c813109b8e4d98ab55baa6884a8ce8fcd657dd65114aac17be",
+      "location": {
+        "path": "text/overview.txt"
+      }
+    }
+  },
+  "streams": {
+    "video": {
+      "asset": "source",
+      "kind": "video",
+      "codec": "h264",
+      "locator": {
+        "kind": "container_track",
+        "index": 0,
+        "track_id": "0x100"
+      },
+      "time_base": {
+        "n": "1",
+        "d": "90000"
+      },
+      "acquisition": "continuous",
+      "process": "index",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      }
+    }
+  },
+  "time_maps": {
+    "video-time": {
+      "stream": "video",
+      "epoch": "0",
+      "start_pts": null,
+      "end_pts": null,
+      "rate": {
+        "n": "1",
+        "d": "1"
+      },
+      "offset": {
+        "n": "0",
+        "d": "1"
+      },
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index"
+    }
+  },
+  "samples": {
+    "video-f0": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "0",
+        "pts": "126000"
+      },
+      "time": {
+        "n": "7",
+        "d": "5"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f0-image"
+    },
+    "video-f6": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "6",
+        "pts": "180000"
+      },
+      "time": {
+        "n": "2",
+        "d": "1"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f6-image"
+    },
+    "video-f12": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "12",
+        "pts": "234000"
+      },
+      "time": {
+        "n": "13",
+        "d": "5"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f12-image"
+    },
+    "video-f19": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "19",
+        "pts": "297000"
+      },
+      "time": {
+        "n": "33",
+        "d": "10"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f19-image"
+    }
+  },
+  "spans": {
+    "whole": {
+      "kind": "segment",
+      "start": {
+        "n": "7",
+        "d": "5"
+      },
+      "end": {
+        "n": "17",
+        "d": "5"
+      },
+      "streams": [
+        "video"
+      ],
+      "process": "describe"
+    }
+  },
+  "sheets": {
+    "overview": {
+      "span": "whole",
+      "image": "overview-image",
+      "text": "overview-text",
+      "role": "overview",
+      "layout": {
+        "columns": 2,
+        "rows": 2,
+        "tile_width": 64,
+        "tile_height": 36,
+        "gap": 2,
+        "background": [
+          90,
+          90,
+          96
+        ]
+      },
+      "tiles": [
+        {
+          "cell": 0,
+          "sample": "video-f0",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        },
+        {
+          "cell": 1,
+          "sample": "video-f6",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        },
+        {
+          "cell": 2,
+          "sample": "video-f12",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        },
+        {
+          "cell": 3,
+          "sample": "video-f19",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        }
+      ],
+      "selection": {
+        "method": "uniform_time",
+        "parameters": {
+          "requested_tiles": 4
+        },
+        "process": "overview-select",
+        "tile_budget": 4,
+        "status": "satisfied",
+        "unmet": [],
+        "coverage": [
+          "overview-coverage"
+        ]
+      },
+      "render_process": "overview-render",
+      "issues": [
+        {
+          "code": "color_unspecified",
+          "detail": "PNG color conversion used the decoder default."
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "overview-coverage": {
+      "span": "whole",
+      "stream": "video",
+      "analysis": "not_run",
+      "analysis_process": null,
+      "analyzed_samples": [],
+      "analyzed_intervals": [],
+      "selected_samples": [
+        "video-f0",
+        "video-f6",
+        "video-f12",
+        "video-f19"
+      ],
+      "max_selected_gap": {
+        "n": "7",
+        "d": "10"
+      },
+      "issues": [
+        {
+          "code": "not_analyzed",
+          "interval": {
+            "start": {
+              "n": "7",
+              "d": "5"
+            },
+            "end": {
+              "n": "17",
+              "d": "5"
+            }
+          },
+          "detail": "No activity detector was run; frames were selected by uniform time."
+        }
+      ]
+    }
+  },
+  "processes": {
+    "index": {
+      "name": "roamv-encode index",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "video_order": "decoded presentation order",
+        "time_origin": "source presentation timestamp zero",
+        "decoder_error_policy": "FFmpeg default"
+      }
+    },
+    "describe": {
+      "name": "roamv-encode describe",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "scope": "whole source"
+      }
+    },
+    "preview": {
+      "name": "roamv-encode preview",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "pixel_format": "rgb24",
+        "resize": "none",
+        "orientation": "FFmpeg autorotate",
+        "color_policy": "decoder default"
+      }
+    },
+    "overview-render": {
+      "name": "roamv-encode sheet",
+      "version": "1",
+      "inputs": [
+        "video-f0-image",
+        "video-f6-image",
+        "video-f12-image",
+        "video-f19-image"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "steps": [
+          "scale each preview to its content rectangle (swscale area)",
+          "place row-major on the background",
+          "encode RGB8 PNG"
+        ]
+      }
+    },
+    "overview-select": {
+      "name": "roamv-encode uniform-time",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "requested_tiles": 4
+      }
+    },
+    "overview-text-projection": {
+      "name": "ROAMV sheet text projection",
+      "version": "1",
+      "inputs": [],
+      "parameters": {
+        "sheet": "overview"
+      }
+    }
+  }
+}

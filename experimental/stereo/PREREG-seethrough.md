@@ -19,3 +19,10 @@ picked as before and for points visible to both eyes. No parameter changes after
 
 Expected: less error through the sheet; points visible to both eyes already right with either
 matcher; points hidden from the right eye not fixed.
+
+## Deviations
+
+- 2026-12-19: `seethrough.points` counted a pair as ordered when the two measured disparities were
+  equal and point B was the nearer one. A tie orders nothing, so it is now never counted. No pair
+  was tied in the held-out run: `python3 -B seethrough.py` printed the same output, byte for byte,
+  before and after the change. The reported figures stand.
