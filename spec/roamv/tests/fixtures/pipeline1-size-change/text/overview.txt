@@ -1,0 +1,12 @@
+ROAMV 0.1.0-draft.1 sheet overview
+package pipeline1-size-change revision r1
+role overview span whole [7/5,17/5) seconds
+layout 2x2 tile 64x36 gap 2 background [90,90,96] order row_major
+selection uniform_time status satisfied tiles 4 budget 4
+tile 0 sample video-f0 stream video time 7/5 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+tile 1 sample video-f6 stream video time 2/1 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+tile 2 sample video-f12 stream video time 13/5 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+tile 3 sample video-f19 stream video time 33/10 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+coverage overview-coverage stream video analysis not_run max_selected_gap 7/10
+issue not_analyzed "No activity detector was run; frames were selected by uniform time." interval [7/5,17/5)
+issue color_unspecified "PNG color conversion used the decoder default."

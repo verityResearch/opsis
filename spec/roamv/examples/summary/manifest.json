@@ -2,7 +2,7 @@
   "format": "ROAMV",
   "version": "0.1.0-draft.1",
   "id": "reference-summary",
-  "revision": "r1",
+  "revision": "r2",
   "time_unit": "second",
   "source_mode": "embedded",
   "required_extensions": [],
@@ -17,29 +17,29 @@
     },
     "first-image": {
       "role": "derived", "media_type": "image/png", "process": "extract",
-      "bytes": "9542",
-      "sha256": "a322e43ab711dd872be770fe40bb141f10ddc4dda08de749b0ccafe47501b081",
+      "bytes": "15839",
+      "sha256": "590c7eed8e9fb61dafe5fb2e82a21c1b45a090936da9ad67ca715bd390617dd8",
       "location": {"path": "images/frame-1.png"},
       "dimensions": {"width": 160, "height": 90}, "color_space": "unspecified"
     },
     "last-image": {
       "role": "derived", "media_type": "image/png", "process": "extract",
-      "bytes": "12493",
-      "sha256": "8bcf098a6ee533a3a9f23a108690d1d1aa93f323dda70ae4f82b6725691734fe",
+      "bytes": "20132",
+      "sha256": "b51a95b7f1f7fd451473d614cf5678626b4782e2dedcf898a2c799a5c21c046d",
       "location": {"path": "images/frame-2.png"},
       "dimensions": {"width": 160, "height": 90}, "color_space": "unspecified"
     },
     "sheet-image": {
       "role": "derived", "media_type": "image/png", "process": "render",
-      "bytes": "21301",
-      "sha256": "04b66f0168ff303123f04884c8e79dd7be10bad10c8b7848ab6674d04b1392e1",
+      "bytes": "34738",
+      "sha256": "99cc430b94a55aac74aa727dd3e0671997719f95c344bd0fda20d787005db482",
       "location": {"path": "images/overview.png"},
       "dimensions": {"width": 322, "height": 90}, "color_space": "unspecified"
     },
     "sheet-text": {
       "role": "derived", "media_type": "text/plain", "process": "text",
       "bytes": "791",
-      "sha256": "92660bd0d1be55a05d6316acef3b7d79f2b34ee079db872c5fdcd01a8909d414",
+      "sha256": "44632703efe1d362a5f479b2538089941da56b5e825d26a7cb766a417efd4473",
       "location": {"path": "text/overview.txt"}
     }
   },
@@ -157,7 +157,8 @@
       "name": "ffmpeg", "version": "6.1.1", "inputs": ["source"],
       "parameters": {
         "stream": "0:v:0", "presentation_ordinals": ["0", "3"],
-        "filter": "select=eq(n\\,0)+eq(n\\,3),format=rgb24",
+        "filter": "select=eq(n\\,0)+eq(n\\,3),scale=flags=accurate_rnd+full_chroma_int+bitexact,format=rgb24",
+        "input_options": "-noautorotate", "chroma_siting": "taken as centred",
         "fps_mode": "passthrough", "output_codec": "png", "threads": 1,
         "color_policy": "decoder_default", "resize": "none"
       }
@@ -179,7 +180,7 @@
     },
     "text": {
       "name": "ROAMV sheet text projection", "version": "0.1.0-draft.1", "inputs": [],
-      "parameters": {"package": "reference-summary", "record_revision": "r1", "sheet": "overview"}
+      "parameters": {"package": "reference-summary", "record_revision": "r2", "sheet": "overview"}
     }
   }
 }

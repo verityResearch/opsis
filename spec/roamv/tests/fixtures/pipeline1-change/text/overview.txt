@@ -1,0 +1,12 @@
+ROAMV 0.1.0-draft.1 sheet overview
+package pipeline1-change revision r1
+role overview span whole [0/1,4/1) seconds
+layout 2x2 tile 64x36 gap 2 background [90,90,96] order row_major
+selection farthest_frame status satisfied tiles 4 budget 4
+tile 0 sample video-f0 stream video time 0/1 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+tile 1 sample video-f6 stream video time 3/5 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+tile 2 sample video-f22 stream video time 11/5 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+tile 3 sample video-f39 stream video time 39/10 basis mapped uncertainty 0/1 content [0,0,64,36] source null
+coverage overview-coverage stream video analysis all_samples max_selected_gap 17/10
+issue appearance_only "Frames were chosen by RGB thumbnail difference; this is not event detection, and repeated or very small changes can be omitted." interval [0/1,4/1)
+issue color_unspecified "PNG color conversion used the decoder default."

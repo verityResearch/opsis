@@ -7,10 +7,13 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+import cases
+import check
 from check import (InvalidManifest, UnsupportedExtension, check_package, sheet_text,
-                   strict_load, validate_schema, validate_semantics)
+                   strict_load, strict_loads, validate_schema, validate_semantics)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,45 +51,89 @@ class DraftContracts(unittest.TestCase):
         self.assertEqual(report["unavailable_assets"], ["source"])
 
     def test_invalid_field_counterexamples(self):
-        cases = [
-            (("samples", "first", "stream"), "absent", "dangling_reference"),
-            (("samples", "first", "native", "pts"), 0, "schema"),
-            (("samples", "first", "native", "pts"), "0\n", "schema"),
-            (("samples", "first", "time", "n"), "-0", "schema"),
-            (("samples", "first", "time", "d"), "0", "schema"),
-            (("samples", "first", "time", "d"), "2", "rational_not_reduced"),
-            (("samples", "last", "time"), {"n": "1", "d": "2"}, "mapped_time"),
-            (("samples", "last", "native", "ordinal"), "0", "duplicate_native_sample"),
-            (("samples", "tone-window", "native", "count"), "-1", "schema"),
-            (("time_maps", "video-time", "end_pts"), "12000", "mapping_outside_domain"),
-            (("time_maps", "video-time", "uncertainty"), {"n": "1", "d": "100"}, "uncertainty_bound"),
-            (("spans", "whole", "end"), {"n": "0", "d": "1"}, "interval_order"),
-            (("spans", "whole", "children"), ["whole"], "span_cycle"),
-            (("assets", "source", "location", "path"), "../source.mp4", "asset_path"),
-            (("assets", "source", "location", "path"), "media/../source.mp4", "asset_path"),
-            (("assets", "source", "location", "path"), "manifest.json", "self_hash"),
-            (("assets", "source", "location"), {"uri": "https://example.invalid/\nsource.mp4"}, "schema"),
-            (("assets", "first-image", "media_type"), "IMAGE/PNG", "schema"),
-            (("processes", "render", "inputs"), ["sheet-image"], "asset_cycle"),
-            (("assets", "sheet-text", "media_type"), "application/octet-stream", "sheet_assets"),
-            (("sheets", "overview", "layout", "columns"), 3, "sheet_dimensions"),
-            (("sheets", "overview", "tiles", 1, "cell"), 2, "tile_cell"),
-            (("sheets", "overview", "tiles", 1, "content_rect"), [0, 0, 161, 90], "content_rect"),
-            (("sheets", "overview", "tiles", 1, "source_rect"), [0, 0, 161, 90], "source_rect"),
-            (("sheets", "overview", "selection", "tile_budget"), 1, "tile_budget"),
-            (("sheets", "overview", "selection", "unmet"), ["event omitted"], "schema"),
-            (("coverage", "video-preview", "max_selected_gap"), {"n": "1", "d": "100"}, "coverage_gap"),
-            (("coverage", "video-preview", "analysis"), "sampled", "schema"),
-        ]
         original = self.manifest
-        for keys, value, code in cases:
+        for keys, value, code in cases.FIELD:
             with self.subTest(path=keys, value=value):
                 self.manifest = deepcopy(original)
-                target = self.manifest
-                for key in keys[:-1]:
-                    target = target[key]
-                target[keys[-1]] = value
+                cases.set_field(self.manifest, keys, value)
                 self.assert_invalid(code)
+
+    def test_cross_record_counterexamples(self):
+        """Rules that need more than one field to break. Each entry edits a fresh copy of the manifest."""
+        original = self.manifest
+        for code, edit in cases.edits():
+            with self.subTest(code=code, case=edit.__name__):
+                self.manifest = deepcopy(original)
+                edit(self.manifest)
+                self.assert_invalid(code)
+
+    def test_valid_variants(self):
+        for name, base, edit in cases.VALID:
+            with self.subTest(name=name):
+                manifest = strict_load(ROOT / "examples" / base / "manifest.json")
+                if edit:
+                    edit(manifest)
+                if name in cases.RAW:  # numbers that only the bytes of a file can spell
+                    manifest = strict_loads(cases.unquoted(json.dumps(manifest).encode()))
+                self.validate(manifest)
+        # a number that no double holds: parsed exactly, and valid where open data allows any number
+        big = strict_load(ROOT / "conformance" / "valid" / "number-beyond-binary64.json")
+        self.assertEqual(str(big["annotations"]["tone"]["data"]["frequency_hz"]), "1E+999")
+        self.assertEqual(str(big["annotations"]["tone"]["data"]["exact"]), "0.1000000000000000055511151231257827")
+        self.validate(big)
+
+    def test_a_number_is_judged_by_its_exact_value(self):
+        """Not by the double it rounds to: 1e-400 is not zero, and 2.0 is the integer two."""
+        original = self.manifest
+        for keys, text, code in cases.LITERAL:
+            with self.subTest(path=keys, text=text):
+                manifest = deepcopy(original)
+                cases.set_field(manifest, keys, f"__{text}__")
+                self.manifest = strict_loads(cases.unquoted(json.dumps(manifest).encode()))
+                self.assert_invalid(code)
+        spelled = deepcopy(original)
+        cases.integers_written_as_decimals(spelled)
+        raw = cases.unquoted(json.dumps(spelled).encode())
+        for spelling in (b'"columns": 2.0,', b'"rows": 1e0,', b'"gap": 20e-1,', b'"index": -0.0,', b'"cell": 0.1e1,'):
+            self.assertIn(spelling, raw)
+        spelled = strict_loads(raw)
+        self.validate(spelled)
+        self.assertEqual(spelled, original)
+        self.assertEqual(sheet_text(spelled, "overview").encode(), (SUMMARY / "text" / "overview.txt").read_bytes())
+
+    def test_a_file_that_is_not_an_object_fails_the_schema(self):
+        for raw, what in cases.FILES:
+            with self.subTest(what=what), self.assertRaises(InvalidManifest) as result:
+                validate_schema(strict_loads(raw))
+            self.assertEqual(result.exception.code, "schema")
+
+    def test_integrity_counterexamples(self):
+        def not_a_file(package, manifest):
+            (package / "media" / "source.mp4").unlink()
+            (package / "media" / "source.mp4").mkdir()
+
+        def wrong_size(package, manifest):
+            manifest["assets"]["source"]["bytes"] = "17321"
+
+        def wrong_dimensions(package, manifest):
+            manifest["assets"]["first-image"]["dimensions"] = {"width": 161, "height": 90}
+
+        def not_a_png(package, manifest):
+            data = b"not a png header, but long enough"
+            (package / "images" / "frame-1.png").write_bytes(data)
+            manifest["assets"]["first-image"].update(bytes=str(len(data)), sha256=hashlib.sha256(data).hexdigest())
+
+        for code, damage in (("asset_not_file", not_a_file), ("asset_size", wrong_size),
+                             ("image_dimensions", wrong_dimensions), ("png_header", not_a_png)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as directory:
+                package = Path(directory) / "package"
+                shutil.copytree(SUMMARY, package)
+                manifest = deepcopy(self.manifest)
+                damage(package, manifest)
+                (package / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                report = check_package(package)
+                self.assertEqual(report["levels"]["integrity"], "fail", report)
+                self.assertTrue(report["errors"][0]["message"].startswith(code + ":"), report["errors"])
 
     def test_timestamp_precision_beyond_binary64(self):
         offset = 9007199254740993
@@ -170,10 +217,22 @@ class DraftContracts(unittest.TestCase):
         self.manifest["extensions"] = {"org.example.test.v1": {"axis": "alternate"}}
         self.validate()
         self.manifest["required_extensions"] = ["org.example.test.v1"]
-        with self.assertRaises(UnsupportedExtension):
+        with self.assertRaises(UnsupportedExtension) as result:
             self.validate()
+        self.assertEqual(result.exception.code, "unsupported_extension")
         self.manifest["extensions"] = {}
         self.assert_invalid("extension_payload_missing")
+        original = strict_load(SUMMARY / "manifest.json")
+        for edit in cases.UNSUPPORTED:  # in a record's map, and with an error that would otherwise fail
+            with self.subTest(case=edit.__name__):
+                self.manifest = deepcopy(original)
+                edit(self.manifest)
+                with self.assertRaises(UnsupportedExtension):
+                    self.validate()
+        cases.unsupported_extension_and_an_error(original)
+        original["required_extensions"] = []
+        self.manifest = original
+        self.assert_invalid("coverage_gap")
 
     def test_arbitrary_annotation_data_is_not_a_core_rational(self):
         self.manifest["annotations"]["tone"]["data"] = {"n": 0, "d": 0}
@@ -211,24 +270,47 @@ class DraftContracts(unittest.TestCase):
         self.assertIn('sample_issue first timestamp_estimated "Qualification with \\"quotes\\" and\\na newline."', text)
 
     def test_strict_json_parsing(self):
-        cases = [
-            (b'{"a":1,"a":2}', "duplicate_key"),
-            (b'{"nested":{"a":1,"a":2}}', "duplicate_key"),
-            (b'{"value":NaN}', "nonfinite_number"),
-            (b'{"value":Infinity}', "nonfinite_number"),
-            (b'{"value":"\\ud800"}', "invalid_unicode"),
-            (b'\xef\xbb\xbf{}', "byte_order_mark"),
-        ]
+        self.assertEqual({code for _, _, code in cases.JSON}, {"duplicate_key", "nonfinite_number", "invalid_unicode",
+                                                               "byte_order_mark", "json_syntax"})
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"
-            for raw, code in cases:
+            for _, raw, code in cases.JSON:
                 with self.subTest(raw=raw):
                     path.write_bytes(raw)
                     with self.assertRaises(InvalidManifest) as result:
                         strict_load(path)
                     self.assertEqual(result.exception.code, code)
+                    self.assertEqual(check_package(path)["levels"]["json"], "fail")
             path.write_bytes(b'{"value":1e1000}')
             self.assertEqual(strict_load(path)["value"], Decimal("1e1000"))
+
+    def test_sizes_beyond_the_checker_are_unsupported_not_invalid(self):
+        def result(manifest_text, **limits):
+            with tempfile.TemporaryDirectory() as directory, mock.patch.multiple(check, MAX_DIGITS=1000, **limits):
+                path = Path(directory) / "manifest.json"
+                path.write_text(manifest_text, encoding="utf-8")
+                report = check_package(path)
+            return report["levels"]["json"], report["errors"][0]["message"].split(":")[0], check.exit_code(report)
+
+        text = json.dumps(self.manifest)
+        self.assertEqual(result("[" * 200000 + "]" * 200000), ("unsupported", "nesting", 2))
+        self.assertEqual(result(text, MAX_MANIFEST_BYTES=100), ("unsupported", "manifest_bytes", 2))
+        self.assertEqual(result(text, MAX_RECORDS=5), ("unsupported", "record_count", 2))
+        long_number = deepcopy(self.manifest)
+        long_number["samples"]["first"]["native"]["pts"] = "9" * 1001
+        self.assertEqual(result(json.dumps(long_number)), ("unsupported", "integer_digits", 2))
+        long_number["samples"]["first"]["native"]["pts"] = "9" * 1000
+        self.assertEqual(result(json.dumps(long_number))[0], "pass")
+        # the sign is not a digit, and the limit is about integer fields, not text or open data
+        for sign, digits, expected in (("-", 1000, "pass"), ("", 1000, "pass"), ("-", 1001, "unsupported")):
+            signed = deepcopy(self.manifest)
+            signed["time_maps"]["video-time"]["offset"]["n"] = sign + "9" * digits
+            self.assertEqual(result(json.dumps(signed))[0], expected, (sign, digits))
+        free = deepcopy(self.manifest)
+        free["title"] = "9" * 5000
+        free["processes"]["index"]["parameters"]["pts"] = "9" * 5000
+        free["annotations"]["tone"]["data"] = {"n": "9" * 5000, "nested": {"count": "9" * 5000}}
+        self.assertEqual(result(json.dumps(free))[0], "pass")
 
     def test_integral_json_numbers_have_canonical_text(self):
         with tempfile.TemporaryDirectory() as directory:

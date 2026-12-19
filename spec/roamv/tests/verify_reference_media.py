@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check import check_package, rational, strict_load
+import media
 
 
 PACKAGE = Path(__file__).resolve().parents[1] / "examples" / "summary"
@@ -20,10 +21,10 @@ def command(args):
                           stderr=subprocess.PIPE, timeout=30).stdout
 
 
-def rgb(path):
+def rgb(path, convert="format=rgb24"):
     return command([
-        "ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0",
-        "-vf", "format=rgb24", "-fps_mode", "passthrough", "-threads:v", "1",
+        "ffmpeg", "-v", "error", "-nostdin", "-noautorotate", "-i", str(path), "-map", "0:v:0",
+        "-vf", convert, "-fps_mode", "passthrough", "-threads:v", "1",
         "-f", "rawvideo", "pipe:1",
     ])
 
@@ -68,7 +69,8 @@ class ReferenceMedia(unittest.TestCase):
             self.assertEqual(frames[int(native["ordinal"])]["pts"], int(native["pts"]))
 
     def test_previews_equal_selected_decoded_rgb_frames(self):
-        frames = rgb(self.source)
+        # The conversion the previews were made with: the one that gives the same bytes on every build tried.
+        frames = rgb(self.source, f"scale={media.conversion()},format=rgb24")
         frame_bytes = 160 * 90 * 3
         self.assertEqual(len(frames), frame_bytes * 4)
         for sample_id, preview in self.previews.items():

@@ -1,0 +1,65 @@
+{
+ "format": "ROAMV",
+ "version": "0.1.0-draft.1",
+ "id": "reference-summary",
+ "revision": "r2",
+ "time_unit": "second",
+ "source_mode": "embedded",
+ "required_extensions": [],
+ "assets": {
+  "still": {
+   "role": "source",
+   "media_type": "image/png",
+   "bytes": "15839",
+   "sha256": "590c7eed8e9fb61dafe5fb2e82a21c1b45a090936da9ad67ca715bd390617dd8",
+   "location": {
+    "path": "images/frame-1.png"
+   },
+   "dimensions": {
+    "width": 160,
+    "height": 90
+   },
+   "color_space": "unspecified",
+   "origin": "generated"
+  }
+ },
+ "streams": {
+  "image": {
+   "asset": "still",
+   "kind": "image",
+   "locator": {
+    "kind": "whole_asset"
+   },
+   "time_base": null,
+   "dimensions": {
+    "width": 160,
+    "height": 90
+   },
+   "acquisition": "sparse",
+   "process": "index"
+  }
+ },
+ "processes": {
+  "index": {
+   "name": "image-index",
+   "version": "1",
+   "inputs": [
+    "still"
+   ],
+   "parameters": {}
+  }
+ },
+ "samples": {
+  "one": {
+   "stream": "image",
+   "native": {
+    "kind": "image"
+   },
+   "time": null,
+   "time_basis": "unknown",
+   "uncertainty": null,
+   "process": "index",
+   "image": "still"
+  }
+ }
+}

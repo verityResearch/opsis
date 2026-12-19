@@ -1,0 +1,495 @@
+{
+  "format": "ROAMV",
+  "version": "0.1.0-draft.1",
+  "id": "pipeline1-uniform",
+  "revision": "r1",
+  "time_unit": "second",
+  "source_mode": "embedded",
+  "required_extensions": [],
+  "entrypoints": [
+    "whole"
+  ],
+  "assets": {
+    "source": {
+      "role": "source",
+      "origin": "generated",
+      "media_type": "video/mp4",
+      "bytes": "15837",
+      "sha256": "f0fad3177daed69db0f554a96a7019f8fbc90f9d1ab7377ed1cb3eae8751750d",
+      "location": {
+        "path": "media/source.mp4"
+      }
+    },
+    "video-f0-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "3272",
+      "sha256": "52dc577a5c945cf9204f607a60bca840cd09882cbca6de94603ad1a0dc15d29f",
+      "location": {
+        "path": "images/video-f0.png"
+      }
+    },
+    "video-f5-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "3799",
+      "sha256": "ed9deb33ed561a410efe14a706e431a036487fe8da76a47586beb69a536c57a7",
+      "location": {
+        "path": "images/video-f5.png"
+      }
+    },
+    "video-f10-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "4196",
+      "sha256": "569d5fcb04c40036658cd60c00ddc98e6be32bb8186b876154af8f73e2248969",
+      "location": {
+        "path": "images/video-f10.png"
+      }
+    },
+    "video-f15-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "preview",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      },
+      "bytes": "4275",
+      "sha256": "4820fd2ef2a003d842bd7ba57655894379cfb8aa1c501757de565252d91f4889",
+      "location": {
+        "path": "images/video-f15.png"
+      }
+    },
+    "overview-image": {
+      "role": "derived",
+      "media_type": "image/png",
+      "process": "overview-render",
+      "color_space": "unspecified",
+      "dimensions": {
+        "width": 130,
+        "height": 74
+      },
+      "bytes": "6673",
+      "sha256": "9cf41ee92e919c8ccb9f3d634a8f73c3b5a57b42ac72eb95e7658d430931122e",
+      "location": {
+        "path": "images/overview.png"
+      }
+    },
+    "overview-text": {
+      "role": "derived",
+      "media_type": "text/plain",
+      "process": "overview-text-projection",
+      "bytes": "1023",
+      "sha256": "b5f4563d0128ad31c295dca4e2d3aaf3d31ae6963b11fa260989472108122e60",
+      "location": {
+        "path": "text/overview.txt"
+      }
+    }
+  },
+  "streams": {
+    "video": {
+      "asset": "source",
+      "kind": "video",
+      "codec": "h264",
+      "locator": {
+        "kind": "container_track",
+        "index": 0,
+        "track_id": "0x1"
+      },
+      "time_base": {
+        "n": "1",
+        "d": "16384"
+      },
+      "acquisition": "continuous",
+      "process": "index",
+      "dimensions": {
+        "width": 96,
+        "height": 54
+      }
+    },
+    "audio": {
+      "asset": "source",
+      "kind": "audio",
+      "codec": "aac",
+      "locator": {
+        "kind": "container_track",
+        "index": 1,
+        "track_id": "0x2"
+      },
+      "time_base": {
+        "n": "1",
+        "d": "48000"
+      },
+      "acquisition": "continuous",
+      "process": "index",
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  },
+  "time_maps": {
+    "video-time": {
+      "stream": "video",
+      "epoch": "0",
+      "start_pts": null,
+      "end_pts": null,
+      "rate": {
+        "n": "1",
+        "d": "1"
+      },
+      "offset": {
+        "n": "0",
+        "d": "1"
+      },
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index"
+    },
+    "audio-time": {
+      "stream": "audio",
+      "epoch": "0",
+      "start_pts": null,
+      "end_pts": null,
+      "rate": {
+        "n": "1",
+        "d": "1"
+      },
+      "offset": {
+        "n": "0",
+        "d": "1"
+      },
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index"
+    }
+  },
+  "samples": {
+    "video-f0": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "0",
+        "pts": "0"
+      },
+      "time": {
+        "n": "0",
+        "d": "1"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f0-image"
+    },
+    "video-f5": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "5",
+        "pts": "10240"
+      },
+      "time": {
+        "n": "5",
+        "d": "8"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f5-image"
+    },
+    "video-f10": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "10",
+        "pts": "20480"
+      },
+      "time": {
+        "n": "5",
+        "d": "4"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f10-image"
+    },
+    "video-f15": {
+      "stream": "video",
+      "native": {
+        "kind": "frame",
+        "epoch": "0",
+        "ordinal": "15",
+        "pts": "30720"
+      },
+      "time": {
+        "n": "15",
+        "d": "8"
+      },
+      "time_basis": "mapped",
+      "time_map": "video-time",
+      "uncertainty": {
+        "n": "0",
+        "d": "1"
+      },
+      "process": "index",
+      "image": "video-f15-image"
+    }
+  },
+  "spans": {
+    "whole": {
+      "kind": "segment",
+      "start": {
+        "n": "0",
+        "d": "1"
+      },
+      "end": {
+        "n": "752",
+        "d": "375"
+      },
+      "streams": [
+        "video",
+        "audio"
+      ],
+      "process": "describe"
+    }
+  },
+  "sheets": {
+    "overview": {
+      "span": "whole",
+      "image": "overview-image",
+      "text": "overview-text",
+      "role": "overview",
+      "layout": {
+        "columns": 2,
+        "rows": 2,
+        "tile_width": 64,
+        "tile_height": 36,
+        "gap": 2,
+        "background": [
+          90,
+          90,
+          96
+        ]
+      },
+      "tiles": [
+        {
+          "cell": 0,
+          "sample": "video-f0",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        },
+        {
+          "cell": 1,
+          "sample": "video-f5",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        },
+        {
+          "cell": 2,
+          "sample": "video-f10",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        },
+        {
+          "cell": 3,
+          "sample": "video-f15",
+          "content_rect": [
+            0,
+            0,
+            64,
+            36
+          ],
+          "source_rect": null
+        }
+      ],
+      "selection": {
+        "method": "uniform_time",
+        "parameters": {
+          "requested_tiles": 4
+        },
+        "process": "overview-select",
+        "tile_budget": 4,
+        "status": "satisfied",
+        "unmet": [],
+        "coverage": [
+          "overview-coverage"
+        ]
+      },
+      "render_process": "overview-render",
+      "issues": [
+        {
+          "code": "color_unspecified",
+          "detail": "PNG color conversion used the decoder default."
+        },
+        {
+          "code": "audio_not_shown",
+          "detail": "The source contains audio; this sheet presents video frames only."
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "overview-coverage": {
+      "span": "whole",
+      "stream": "video",
+      "analysis": "not_run",
+      "analysis_process": null,
+      "analyzed_samples": [],
+      "analyzed_intervals": [],
+      "selected_samples": [
+        "video-f0",
+        "video-f5",
+        "video-f10",
+        "video-f15"
+      ],
+      "max_selected_gap": {
+        "n": "5",
+        "d": "8"
+      },
+      "issues": [
+        {
+          "code": "not_analyzed",
+          "interval": {
+            "start": {
+              "n": "0",
+              "d": "1"
+            },
+            "end": {
+              "n": "752",
+              "d": "375"
+            }
+          },
+          "detail": "No activity detector was run; frames were selected by uniform time."
+        }
+      ]
+    }
+  },
+  "processes": {
+    "index": {
+      "name": "roamv-encode index",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "video_order": "decoded presentation order",
+        "time_origin": "source presentation timestamp zero",
+        "decoder_error_policy": "FFmpeg default"
+      }
+    },
+    "describe": {
+      "name": "roamv-encode describe",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "scope": "whole source"
+      }
+    },
+    "preview": {
+      "name": "roamv-encode preview",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "pixel_format": "rgb24",
+        "resize": "none",
+        "orientation": "FFmpeg autorotate",
+        "color_policy": "decoder default"
+      }
+    },
+    "overview-render": {
+      "name": "roamv-encode sheet",
+      "version": "1",
+      "inputs": [
+        "video-f0-image",
+        "video-f5-image",
+        "video-f10-image",
+        "video-f15-image"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "steps": [
+          "scale each preview to its content rectangle (swscale area)",
+          "place row-major on the background",
+          "encode RGB8 PNG"
+        ]
+      }
+    },
+    "overview-select": {
+      "name": "roamv-encode uniform-time",
+      "version": "1",
+      "inputs": [
+        "source"
+      ],
+      "parameters": {
+        "ffmpeg_version": "6.1.1-3ubuntu5",
+        "requested_tiles": 4
+      }
+    },
+    "overview-text-projection": {
+      "name": "ROAMV sheet text projection",
+      "version": "1",
+      "inputs": [],
+      "parameters": {
+        "sheet": "overview"
+      }
+    }
+  }
+}

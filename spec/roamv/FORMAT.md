@@ -39,9 +39,11 @@ Each has its own result: `pass`, `fail`, `unavailable`, `unsupported`, or
 `not_checked`. Source resolution and derivative reproduction generally require
 media decoders and the relevant processing implementation.
 
-This directory includes a draft checker, a first video-file encoder, and portable
-fixtures. The checker's source resolution and derivative reproduction are partial:
-reproduction covers only the bundled encoder's own pipeline.
+This directory includes a draft checker, a first video-file encoder, portable
+fixtures, and [conformance files](conformance/README.md) with recorded results for
+the first three levels and the text projection. The checker's source resolution and
+derivative reproduction are partial: reproduction covers only the bundled encoder's
+own pipelines.
 Passing it does not prove annotation accuracy or a claimed processing history.
 
 ## 2. Packaging
@@ -66,17 +68,22 @@ future profiles; a core reader MUST NOT guess those dialects. An ordinary archiv
 can transport a sealed directory without changing its semantics.
 
 Local asset paths are relative POSIX paths. They MUST have no empty, `.` or `..`
-segments, leading slash, backslash, colon, or control characters. Paths are
+segments, leading slash, backslash, colon, or control characters (U+0000 to U+001F
+and U+007F to U+009F). Paths are
 literal strings, not percent-decoded URIs. Referenced local assets MUST be regular
 files inside the package, with no symbolic links in their path. An asset MUST NOT
-be `manifest.json`, which would introduce a self-referential checksum.
+be `manifest.json`, which would introduce a self-referential checksum. Two asset
+records MAY name the same path; each is then held to the same bytes. Paths are
+not compared with one another at the semantic level: a path that another path
+passes through cannot be a regular file, which the integrity level reports.
 
 A manifest identifies a fixed revision. Producers SHOULD finish assets before
 publishing the root manifest. Changing a referenced asset or record creates a
 new revision. Unreferenced files are outside the sealed package's authority.
 
-`source_mode` is `embedded` when all assets are local. In `linked` mode, source
-assets MAY instead have a URI or an explicit unavailability reason. Their known
+In `embedded` mode every asset MUST be local. In `linked` mode, source
+assets MAY instead have a URI or an explicit unavailability reason; none has to,
+and a linked package whose assets are all local is valid. Their known
 byte identities are still required. Derived assets MUST be local in this core
 profile. A linked manifest can be valid while source access is unavailable.
 
@@ -89,8 +96,19 @@ an untrusted transfer. Internal consistency alone does not establish authenticit
 ## 3. JSON and Identifiers
 
 Manifest bytes MUST be UTF-8 JSON without a byte-order mark. Duplicate object
-keys, non-finite numbers, and invalid Unicode strings MUST be rejected. Core
-record objects are closed: unknown core fields are invalid. Application data
+keys, non-finite numbers, and invalid Unicode strings MUST be rejected. A number
+that the JSON grammar allows is finite whatever its size or precision; what this
+rule refuses is `NaN`, `Infinity` and `-Infinity`, which are not JSON. An invalid
+Unicode string is one that is not well-formed UTF-8, or that holds an unpaired
+surrogate, written directly or as an escape. A manifest is one JSON object: a
+file that holds any other JSON value is well-formed JSON and fails the schema.
+
+A number is judged by its exact decimal value, never by a rounded one. Where the
+schema asks for an integer, `2.0` and `20e-1` are the integer 2, and
+`2.0000000000000000000000000001` and `1e-400` are not integers, although a reader
+that keeps numbers in binary floating point would round each to one.
+
+Core record objects are closed: unknown core fields are invalid. Application data
 belongs in a defined extension or an annotation's `data` value.
 
 This draft uses [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-core)
@@ -139,7 +157,10 @@ and `location`. `bytes` is a canonical decimal integer string; `sha256` is exact
 64 lowercase hexadecimal characters. The location is exactly one of
 `{"path": "..."}`, `{"uri": "..."}`, or `{"unavailable": "reason"}`.
 Media types use the schema's lowercase `type/subtype` spelling, without parameters.
-URI locations have an explicit scheme and no raw whitespace or control characters.
+URI locations have an explicit scheme and no raw whitespace or control characters:
+none of U+0000 to U+0020, U+007F to U+00A0, U+1680, U+2000 to U+200A, U+2028,
+U+2029, U+202F, U+205F, U+3000 and U+FEFF. The schema's pattern lists them, so
+that it means the same under every regular-expression dialect.
 A URI identifies an external resource; it neither grants access nor guarantees
 that a reader supports its scheme. Scheme-specific resolution is a media-reader
 responsibility, not a consequence of passing this schema.
@@ -157,6 +178,12 @@ The indexing process MUST list the stream's asset among its inputs.
 Video and image streams declare raster dimensions; audio declares sample rate
 and channel count. Codec labels are descriptive and do not require every reader
 to implement every codec.
+
+A video stream's `dimensions` are those of its first presented frame as a decoder
+returns it, before any display matrix or pixel aspect ratio is applied. A stream
+whose frames change size keeps that one value; the preview of a frame carries its
+own dimensions. An image stream's locator MUST be `whole_asset`, its asset MUST
+have an image media type, and its dimensions MUST equal the asset's.
 
 `time_base` is a positive rational number of seconds per native timestamp tick,
 or `null` when unavailable. It is not frame rate. Acquisition is `continuous`,
@@ -203,14 +230,16 @@ convention of [Media Fragments](https://www.w3.org/TR/media-frags/#naming-time).
 Point events can target a sample; they do not require an invalid zero-length span.
 
 A time map names a stream, discontinuity `epoch`, native PTS domain, rate,
-offset, uncertainty, and producing process. Within that domain:
+offset, uncertainty, and producing process. The stream MUST have a time base,
+whether or not any sample is mapped through the map. Within that domain:
 
 ```text
 package_time = offset + rate * native_pts * stream.time_base
 ```
 
 `rate` MUST be positive. The mapping domain is `[start_pts,end_pts)`; a `null`
-boundary is unbounded on that side within the named source epoch. Mappings for
+boundary is unbounded on that side within the named source epoch. When both
+boundaries are given, `start_pts` MUST be less than `end_pts`. Mappings for
 the same stream and epoch MUST NOT overlap. An epoch changes when resets or
 discontinuities invalidate native ordering. Piecewise maps can describe measured
 offset and clock drift. Editing operations such as reverse playback, speed ramps,
@@ -227,8 +256,8 @@ samples with unknown normalized time; they cannot enter a chronological sheet.
 A sample has a stream, native locator, normalized time, `time_basis`, uncertainty,
 and indexing process. The optional `image` references a materialized PNG preview.
 The source remains the stream's asset, even when that preview is available.
-The preview MUST be that image asset itself or have that source asset among its
-transitive processing inputs.
+The preview MUST be the stream's asset itself, which only a PNG image can be, or
+have the stream's asset among its transitive processing inputs.
 
 | Native Kind | Required Locator | Meaning |
 | --- | --- | --- |
@@ -239,18 +268,30 @@ transitive processing inputs.
 
 Native kind MUST agree with stream kind. Native ordinals and sample indexes are
 defined by the stream's indexing process, with any decoder delay, trimming, and
-error policy recorded in its parameters. Repeated PTS values are distinguished
+error policy recorded in its parameters. A presentation ordinal counts the frames
+a decoder presents, in presentation order, from zero. Frames that a container
+hides, such as those outside an edit list, and frames a decoder discards are not
+presented and have no ordinal. Repeated PTS values are distinguished
 by native ordinal or index. Reuse an existing sample ID when referencing the same
-native observation; do not create contradictory duplicate locators.
+native observation. Two samples
+MUST NOT name one observation: the same stream, epoch and ordinal for a frame,
+the same stream, epoch, index and count for an audio range, the same stream,
+epoch and index for a record, or the same image stream. Two audio ranges of one
+stream and epoch that begin at the same index and differ in count are two
+observations. They begin at the same decoded sample frame, so their PTS values
+MUST be equal: both null, or the same number. Their times identify that same
+sample frame, so when both times are known they MUST be equal too.
 `sample.process` MUST equal `stream.process`. Alternative indexing interpretations
 use distinct stream IDs. Known frame times MUST be nondecreasing with presentation
-ordinal within a stream and epoch.
+ordinal within a stream and epoch. The core states no such rule for audio ranges
+or records.
 An audio sample's time identifies the first decoded sample frame in its range,
 not its midpoint or end. The count remains a native duration measure; a range
 crossing a time-map boundary requires the applicable maps to interpret its end.
 
-For `time_basis: mapped`, `time_map` is required. The map's stream and epoch MUST
-match the sample, its domain MUST contain the sample's non-null PTS, and `time`
+For `time_basis: mapped`, `time_map` is required and the sample MUST have a PTS,
+so an image sample, which has none, cannot be mapped. The map's stream and epoch
+MUST match the sample, its domain MUST contain the sample's PTS, and `time`
 MUST equal the exact mapping result. Sample uncertainty MUST be unknown when the
 map's uncertainty is unknown. Otherwise it may be unknown, but any stated bound
 MUST be no smaller than the map's bound.
@@ -273,10 +314,12 @@ retain their native count even when they share a timestamp with a video frame.
 
 A sheet is optional. It contains at least two visual samples, an image asset,
 a UTF-8 text asset, span, role, layout, selection record, render process, and
-issues. A single sample is delivered as a still; zero samples yields an explicit
+issues. Every tile's sample MUST be a frame or an image; an audio range or a
+record cannot fill a tile. A single sample is delivered as a still; zero samples yields an explicit
 unavailable or insufficient response by the consuming application.
 
-Core sheet images and materialized sample previews use `image/png`. Other image
+Core sheet images and materialized sample previews use `image/png`, and a
+sheet's text uses `text/plain`. Other image
 types can exist as sources. Additional preview encodings require an extension.
 Both sheet image and text are derived assets. The image's producing process MUST
 equal the sheet's `render_process`.
@@ -291,10 +334,12 @@ width  = C*w + (C-1)*g
 height = R*h + (R-1)*g
 ```
 
-Cells are indexed from zero, left to right, then top to bottom. Cell `i` begins
+Cells are indexed from zero, left to right, then top to bottom, and a tile's
+cell MUST be less than `C*R`. Cell `i` begins
 at `((i % C)*(w+g), floor(i/C)*(h+g))`. Tiles explicitly identify occupied cells;
 unlisted cells are empty background and MUST NOT be counted as observations.
-Every cell is occupied at most once. Tile arrays MUST be in strictly increasing
+Every cell is occupied at most once, and a sample MUST NOT appear in more than
+one tile of a sheet. Tile arrays MUST be in strictly increasing
 cell order, and samples MUST be nondecreasing in normalized time. Repeated times
 retain source presentation order within a stream and epoch.
 
@@ -325,10 +370,15 @@ sample. A genuinely black source frame is an ordinary identified sample.
 
 Text files use UTF-8, LF endings, and a final LF. The following lines are emitted
 in order, with single spaces between tokens. Values that are arrays or free text
-use compact JSON, preserving Unicode and escaping control characters. Fractions
-use `n/d`. The logical revision is used rather than the root digest.
+are written as [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) writes arrays,
+integers, `null` and strings: no whitespace, and in a string only the quotation
+mark, the backslash and U+0000 through U+001F are escaped, using `\b`, `\t`, `\n`,
+`\f` and `\r` where they exist and lowercase `\u00xx` otherwise. Every other
+character, including U+007F and characters outside ASCII, is written as it is,
+without normalization. Fractions use `n/d`. The logical revision is used rather than the root digest.
 Integer-valued layout fields and rectangle/background elements are rendered as
-base-10 integers without a decimal point or exponent.
+base-10 integers without a decimal point or exponent, as are a tile's cell, the
+number of tiles (`tiles N`) and the tile budget (`budget B`).
 
 ```text
 ROAMV 0.1.0-draft.1 sheet SHEET_ID
@@ -352,7 +402,9 @@ interval appends ` interval [START,END)` to its line. When a list is empty, emit
 no lines for it. Absent crop and unknown uncertainty do not omit their tokens.
 
 The draft checker's `sheet_text` function is an executable rendering of this
-template. The serialized text MUST agree with the current records exactly.
+template. The serialized text MUST agree with the current records exactly. That
+comparison belongs to the text level and needs the stored file; the semantic
+level does not derive the text asset's `bytes` or `sha256` from the manifest.
 Readers can also display a richer presentation, but that presentation cannot
 override the manifest's source identity or qualifications.
 
@@ -372,8 +424,10 @@ any overall delivery budget.
 
 Coverage is recorded per span and per stream, avoiding the implication that one
 camera's samples cover another. Each sheet references exactly one coverage record
-for each stream it displays. Each coverage record's `selected_samples` MUST
-equal that sheet's samples for the stream, in presentation order. Shared coverage
+for each stream it displays. A coverage record's `selected_samples` MUST be
+nondecreasing in normalized time, whether or not a sheet references the record.
+For each sheet that does, they MUST equal that sheet's samples for the stream, in
+the order of the sheet's tiles. Shared coverage
 records are permitted only when that equality holds for every referencing sheet.
 
 `analysis` has the following meaning:
@@ -391,7 +445,8 @@ observations must identify their method and scope. None of these analysis modes
 means that no event occurred.
 
 Every selected and analyzed sample MUST belong to the coverage stream and lie
-inside the span. Analysis intervals MUST be contained by the span and not overlap.
+inside the span, which takes a known time: a sample of unknown time cannot be
+named by a coverage record. Analysis intervals MUST be contained by the span and not overlap.
 The `max_selected_gap` is exactly the greatest difference between consecutive
 values in the sorted list consisting of span start, selected sample times, and
 span end. With no selected samples it is the span duration. This is a measure
@@ -401,7 +456,11 @@ Issues contain a code, detail, and optional interval. Codes are extensible label
 not instructions. Useful labels include `not_analyzed`, `source_gap`,
 `decode_failure`, `timestamp_estimated`, `budget_exhausted`, and `color_unspecified`.
 Unknown codes MUST remain visible. Issue intervals associated with a coverage
-record MUST be inside its span.
+record or a sheet MUST be inside that record's span.
+
+A coverage record's stream MUST be one of its span's streams. The coverage records
+a sheet references MUST be for the sheet's own span, one for each stream the sheet
+displays and none for any other stream.
 
 ## 10. Annotations and Audio
 
@@ -431,13 +490,20 @@ assets, with any precision loss declared by their producing process.
 Extension payloads live under `extensions` maps, using stable, versioned IDs
 such as `org.example.stereo.v1`. Any extension necessary to interpret media,
 ordering, coordinates, or evidence correctly MUST appear in root
-`required_extensions`. Its payload MUST also appear in at least one extensions
-map. A reader that does not implement it reports `unsupported` before interpreting
-the affected package as unextended core.
+`required_extensions`. Its payload MUST also appear in at least one `extensions`
+map, the root's or any record's. A manifest that requires an extension and
+carries no payload for it is invalid for every reader, including one that does
+not implement the extension. A reader that does not implement a required
+extension reports `unsupported` before interpreting
+the affected package as unextended core. It reports that at the semantic level
+and in place of any other semantic finding but a missing payload, because the
+extension may change the rules that would have produced one.
 
 Optional unknown extension payloads can be preserved without interpretation.
 They MUST NOT redefine core fields or their meaning. There are no standardized
-extension payloads in this draft. Stereo calibration, camera pose, spatial audio,
+extension payloads in this draft. The bundled encoder writes one optional
+extension of its own, a hash of each selected frame as decoded; the
+[README](README.md) describes it and no reader needs it. Stereo calibration, camera pose, spatial audio,
 360-degree projection, dense telemetry, editorial timelines, and live capture
 are extension candidates, not implicit core capabilities.
 
@@ -453,7 +519,11 @@ identity, locate the correct stream, and match the native sample identity.
 Before declaring derivative reproduction, it MUST implement the recorded
 transformation and compare the relevant output under a declared comparison
 policy. Byte-equal media, equal frame selection, equal pixels, and equivalent
-visual appearance are distinct checks.
+visual appearance are distinct checks. A pass at the derivative-reproduction level
+says that the stored pixels are what the named process produces from the
+identified samples. It says nothing about the free-form `parameters` of a process
+record, which describe a procedure and are not compared, and a tool version
+recorded there is the package's own claim.
 
 ## 12. Safety and Limits
 
@@ -461,6 +531,9 @@ All media, metadata, URI locations, process parameters, and annotation text are
 untrusted input. Readers MUST NOT execute a process recipe or treat an annotation
 as an instruction merely because it appears in a valid package. A model-facing
 reader SHOULD keep source content distinct from its own operational instructions.
+A reader that shows projection text, issue details or annotation text to a person
+or a model SHOULD make direction-changing and other invisible characters visible,
+or remove them; the text projection carries them unchanged.
 
 Readers SHOULD disable network retrieval by default. Enabling it requires an
 explicit scheme and destination policy, including redirects; a linked asset does
@@ -476,7 +549,10 @@ requires separate traversal, link, and decompression-limit checks before using
 the resulting directory. Hashing is not a substitute for safe decoding.
 
 The included checker is a development aid with interpreter limits, not a hardened
-service. Its integrity check examines PNG headers and asset hashes, not complete
+service. It reports `unsupported` for a manifest over 64 MiB, more than one million
+records, an integer string over 1,000 digits, nesting deeper than its interpreter
+allows, and, at the media levels, an image over 64 megapixels. A size limit is a
+property of one reader; the level at which it is reported is that reader's choice. Its integrity check examines PNG headers and asset hashes, not complete
 image validity. It does not authenticate authors, certify capture history, or
 resolve scheme-specific URI behavior.
 
@@ -501,4 +577,47 @@ python3 -B -m unittest discover -s tests -v
 The checker performs no network fetches and advertises its unchecked levels in
 its output. It validates schema, cross-references, rational arithmetic, layout,
 selection accounting, local byte identities, and the text projection. The tests
-include invalid counterexamples, so examples alone do not define the format.
+include invalid counterexamples, so examples alone do not define the format. The
+[conformance files](conformance/README.md) publish those counterexamples as data.
+
+## 14. Revisions of This Draft
+
+The version string and every record shape are unchanged since `0.1.0-draft.1` was
+first published. The text was revised on 2026-12-19:
+
+- Section 5 defines a video stream's dimensions and states the image-stream rule.
+  Section 7 defines what a presentation ordinal counts. Section 8 states that a
+  sample appears in at most one tile, and section 9 that a sheet's issue
+  intervals lie inside its span. The checker already enforced the image-stream,
+  tile and interval rules.
+- Section 8 pins the string form of the text projection to RFC 8785. The
+  checker's output did not change.
+- Section 11 says what a pass at the derivative-reproduction level does and does
+  not establish, and names the encoder's optional extension. Section 12 gives
+  the bundled checker's size limits and adds advice on invisible characters.
+- A second reader was then written by an AI agent from this text, the schema, the
+  conformance README and the example manifests. It was told not to read the
+  checker and shares no code with it; it is not an independent person's reading.
+  Where it had to guess, the text now says: which characters count as
+  control characters in a path (section 2) and as whitespace in a URI (section
+  5), that a large number is still a finite one (section 3), that a time map
+  needs a stream with a time base (section 6), what makes two samples the same
+  observation (section 7), what a sheet's image and text assets must be and how
+  the projection writes its counts (section 8), and which coverage records a
+  sheet may reference (section 9). Two rules changed with it: a path may not
+  hold U+0080 to U+009F, and the schema's URI pattern lists the characters it
+  refuses, so that U+0085 and U+FEFF are refused under every dialect.
+- That reader's list of what was still open led to a second round on the same
+  day. The text now says that a manifest is one object and that a number is
+  judged by its exact value (section 3), that linked mode does not require a
+  remote source and that two records may name one path (section 2), that a
+  mapping domain is not empty (section 6), that a mapped sample has a PTS, what a
+  preview must descend from and that the order rule is about frames (section 7),
+  that a tile holds a frame or an image in a cell of the layout and that the
+  text comparison belongs to the text level (section 8), the order of a
+  coverage record's selected samples and that they have known times (section 9),
+  and where a required extension's payload may be and how its absence or the
+  reader's lack of it is reported (section 11). The checker already behaved so
+  in every one of these. One rule is new: two audio ranges from one index
+  give the same PTS and, where both are known, the same time (section 7), which
+  replaces the general advice against contradictory locators.
