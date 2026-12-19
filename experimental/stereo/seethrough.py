@@ -27,7 +27,9 @@ def points(disp, depth, pts):
         found[k], true[k] = d, z
         out["unknown" if d is None else "right" if abs(d - FB / z) <= 1 else "wrong"] += 1
     out["pairs"] = 1
-    out["ordered"] = None not in found.values() and (found["A"] > found["B"]) == (true["A"] < true["B"])
+    # Equal measured disparities order nothing: a tie is not credited whichever point is nearer.
+    out["ordered"] = (None not in found.values() and found["A"] != found["B"]
+                      and (found["A"] > found["B"]) == (true["A"] < true["B"]))
     return out
 
 

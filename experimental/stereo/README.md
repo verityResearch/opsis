@@ -12,6 +12,9 @@ checkpoint and packages described in `../../eval/vlm_run.py`.
     python3 -B seethrough.py                         # held-out see-through comparison
     python3 -B demo.py /tmp/stereo-demo              # two ROAMV packages plus a stereo.json sidecar
 
+The demo pairs the two eyes' previews by the frame ordinal in each package's manifest, and stops if
+the two packages did not get the same frames selected.
+
 The sidecar and its depth tiles are not defined by the ROAMV spec and `check` does not verify them.
 
 ## See-through surfaces: what is and is not fixed
@@ -46,8 +49,8 @@ obvious thing to try for hidden pixels; it has not been tried.
 
 ## Does a vision-language model use the depth?
 
-One reader (Qwen2.5-VL-7B fp8, greedy, one run). These runs used the plain matcher; set
-`SUPPORT = 0` to regenerate their inputs. Per-item answers are not published.
+One reader (Qwen2.5-VL-7B fp8, greedy, one run). These runs used the plain matcher; pass `0` to
+`prepare`, as below, to regenerate their inputs. Per-item answers are not published.
 
 First study (`PREREG.md`, 64 two-point questions, A/B constant answer scores 32):
 
@@ -55,7 +58,10 @@ First study (`PREREG.md`, 64 two-point questions, A/B constant answer scores 32)
 | --- | --- | --- | --- | --- |
 | 32 | 32 | 32 | 33 | 32 |
 
-Depth as a picture or as a second view did not help.
+Depth as a picture or as a second view did not help. A limit of the "view + depth tile"
+condition, found afterwards: the markers were drawn on the tile as filled discs, so the tile did
+not show the depth at the two marked points themselves, only around them. The unmarked tile has no
+markers at all, and the second study drew rings.
 
 Second study (`PREREG-stage01.md`, new layouts, ring-only markers, 64 items):
 
@@ -74,12 +80,16 @@ number to anything it sees. "Image only" is 32 by construction (twin images are 
 
 ## Reproduce the model studies
 
-    python3 -B evaluate.py prepare work
+    python3 -B evaluate.py prepare work 0
     python -B ../../eval/vlm_run.py CHECKPOINT TOKENIZER_DIR work/requests.json answers.json
     python3 -B evaluate.py score work answers.json
 
-    python3 -B stage01.py prepare work/s01
+    python3 -B stage01.py prepare work/s01 0
     python -B vlm_any.py CHECKPOINT TOKENIZER_DIR work/s01/requests-s0.json answers-s0.json   # and -s1
     python3 -B stage01.py score work/s01 answers-s0.json
+
+The `0` is the matcher's colour support: the plain census matcher that these runs used. Without it
+`prepare` uses the current `SUPPORT` in `stereo.py`, which is not what the reported model saw.
+`stereo.json` and `truth.json` record the value used.
 
 `posthoc.py` is the unregistered depth-tile-alone follow-up to the first study.

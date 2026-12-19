@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Text-depth study (PREREG-stage01.md). python3 -B stage01.py prepare WORK | sheet WORK | score WORK answers.json"""
+"""Text-depth study (PREREG-stage01.md).
+python3 -B stage01.py prepare WORK [SUPPORT] | sheet WORK | score WORK answers.json
+
+SUPPORT is the matcher's colour support: 0 for the plain census matcher that the reported study
+used, absent for the current default in stereo.py. The value used is written into truth.json."""
 import json
 import random
 import re
@@ -61,14 +65,14 @@ def metres(z):
 
 
 def item(job):
-    work, stage, kind, index, twin = job
+    work, stage, kind, index, twin, support = job
     ident = f"{stage}-{kind}-{index}-{twin}"
     objects, marks = R.scene(kind, index, twin)
     if random.Random(f"ab-{kind}-{index}").random() < 0.5:  # same for both twins
         marks = {"A": marks["B"], "B": marks["A"]}
     left, zl, ids = R.render(objects, 0.0)
     right, _, _ = R.render(objects, R.BASELINE)
-    disp = S.match(left, right, R.W, R.H)
+    disp = S.match(left, right, R.W, R.H, support)
     points = {k: E.pick(ids, marks[k]) for k in "AB"}
     true = {k: E.window(zl, *points[k]) for k in "AB"}
     matched = {}
@@ -85,12 +89,13 @@ def item(job):
     for n, v in (("true", true), ("matched", matched)):
         a, b = (None if v[k] is None else float(metres(v[k])[:-2]) for k in "AB")
         numeric[n] = None if a is None or b is None or a == b else ("A" if a < b else "B")
-    return ident, dict(stage=stage, kind=kind, answer=min("AB", key=true.get), text=text, numeric=numeric)
+    return ident, dict(stage=stage, kind=kind, answer=min("AB", key=true.get), text=text, numeric=numeric,
+                       matcher_support=support)
 
 
-def prepare(work):
+def prepare(work, support=S.SUPPORT):
     work.mkdir(parents=True, exist_ok=True)
-    jobs = [(work, s, k, i, t) for s in SETS for k in R.KINDS for i in SETS[s] for t in (0, 1)]
+    jobs = [(work, s, k, i, t, support) for s in SETS for k in R.KINDS for i in SETS[s] for t in (0, 1)]
     with Pool() as pool:
         truth = dict(pool.map(item, jobs, chunksize=1))
     (work / "truth.json").write_text(json.dumps(truth, indent=1))
@@ -151,4 +156,4 @@ def score(work, answers_path):
 
 if __name__ == "__main__":
     work = Path(sys.argv[2]).resolve()
-    {"prepare": lambda: prepare(work), "sheet": lambda: sheet(work), "score": lambda: score(work, sys.argv[3])}[sys.argv[1]]()
+    {"prepare": lambda: prepare(work, *map(float, sys.argv[3:4])), "sheet": lambda: sheet(work), "score": lambda: score(work, sys.argv[3])}[sys.argv[1]]()

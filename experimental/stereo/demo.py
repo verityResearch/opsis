@@ -3,10 +3,8 @@
 Neither package is altered, so the format needs no change. python3 -B demo.py OUT"""
 import hashlib
 import json
-import struct
 import subprocess
 import sys
-import zlib
 from pathlib import Path
 
 ROAMV = Path(__file__).resolve().parents[2] / "spec" / "roamv"
@@ -30,6 +28,13 @@ def rgb_of(png):
                           capture_output=True, check=True).stdout
 
 
+def frames(package):
+    """Presentation ordinal -> preview file, from the package's own records, not from file names."""
+    manifest = json.loads((package / "manifest.json").read_text())
+    return {int(sample["native"]["ordinal"]): package / manifest["assets"][sample["image"]]["location"]["path"]
+            for sample in manifest["samples"].values() if "image" in sample}
+
+
 def main(out):
     out.mkdir(parents=True)
     for eye, x in (("left", 0.0), ("right", R.BASELINE)):
@@ -38,13 +43,15 @@ def main(out):
                         "-r", "4", "-i", "pipe:0", "-c:v", "libx264rgb", "-crf", "0", str(out / f"{eye}.mp4")],
                        input=data, check=True)
         subprocess.run([sys.executable, "-B", str(ROAMV / "roamv.py"), "encode", str(out / f"{eye}.mp4"),
-                        str(out / f"{eye}.roamv"), "--origin", "unknown"], check=True)
+                        str(out / f"{eye}.roamv"), "--origin", "generated"], check=True)
         subprocess.run([sys.executable, "-B", str(ROAMV / "roamv.py"), "check", str(out / f"{eye}.roamv"),
                         "--media"], check=True)
-    previews = {e: sorted(p for p in (out / f"{e}.roamv").rglob("video-*.png"))
-                for e in ("left", "right")}
+    previews = {e: frames(out / f"{e}.roamv") for e in ("left", "right")}
+    if list(previews["left"]) != list(previews["right"]):
+        raise SystemExit("the two eyes did not get the same frames selected")
     pairs = []
-    for left, right in zip(previews["left"], previews["right"]):
+    for ordinal in sorted(previews["left"]):
+        left, right = previews["left"][ordinal], previews["right"][ordinal]
         name = f"depth-{len(pairs)}.png"
         tile = S.depth_tile(S.match(rgb_of(left), rgb_of(right), R.W, R.H))
         (out / name).write_bytes(E.write_png(R.W, R.H, tile))
