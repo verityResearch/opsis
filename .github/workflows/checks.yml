@@ -1,0 +1,141 @@
+# Runs what CLAUDE.md lists under Commands, across FFmpeg releases and two CPU architectures.
+# FFmpeg builds are copied out of the public mwader/static-ffmpeg images.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  roamv:
+    name: roamv / ffmpeg ${{ matrix.ffmpeg }} / python ${{ matrix.python }} / ${{ matrix.os }}${{ matrix.plain_c && ' / C code path' || '' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        ffmpeg: ["5.1.2", "6.1.1", "7.1", "8.1", "9.1"]
+        python: ["3.12"]
+        include:
+          - {os: ubuntu-24.04, ffmpeg: "6.1.1", python: "3.10"}
+          - {os: ubuntu-24.04, ffmpeg: "6.1.1", python: "3.12", plain_c: true}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: FFmpeg ${{ matrix.ffmpeg }}
+        run: |
+          id=$(docker create "mwader/static-ffmpeg:${{ matrix.ffmpeg }}")
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          docker cp "$id:/ffmpeg" "$RUNNER_TEMP/ffmpeg/ffmpeg"
+          docker cp "$id:/ffprobe" "$RUNNER_TEMP/ffmpeg/ffprobe"
+          docker rm "$id"
+          echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+      - name: Force FFmpeg's plain C code path
+        if: matrix.plain_c
+        run: |
+          mkdir -p "$RUNNER_TEMP/plain-c"
+          for tool in ffmpeg ffprobe; do
+            printf '#!/bin/sh\nexec "%s" -cpuflags 0 "$@"\n' "$RUNNER_TEMP/ffmpeg/$tool" > "$RUNNER_TEMP/plain-c/$tool"
+            chmod +x "$RUNNER_TEMP/plain-c/$tool"
+          done
+          echo "$RUNNER_TEMP/plain-c" >> "$GITHUB_PATH"
+      - run: python -m pip install -r spec/roamv/requirements.txt
+      - name: Tests, fixture checks, conformance files, examples
+        working-directory: spec/roamv
+        run: |
+          ffmpeg -version | head -1
+          python -B -m unittest discover -s tests -v
+          python -B tests/verify_reference_media.py -v
+          python -B tests/make_conformance.py --check
+          for package in examples/summary examples/minimal examples/linked; do
+            python -B check.py "$package" > /dev/null
+          done
+
+  # Packages written on one architecture, checked and written again on the other.
+  write:
+    name: write packages / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: FFmpeg 6.1.1
+        run: |
+          id=$(docker create mwader/static-ffmpeg:6.1.1)
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          docker cp "$id:/ffmpeg" "$RUNNER_TEMP/ffmpeg/ffmpeg"
+          docker cp "$id:/ffprobe" "$RUNNER_TEMP/ffmpeg/ffprobe"
+          docker rm "$id"
+          echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+      - run: python -m pip install -r spec/roamv/requirements.txt
+      - run: python -B spec/roamv/tests/cross_build.py --write "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: ${{ runner.temp }}/packages
+          retention-days: 3
+
+  carry:
+    name: check ${{ matrix.from }} packages / ffmpeg ${{ matrix.ffmpeg }} / ${{ matrix.os }}
+    needs: write
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {from: ubuntu-24.04, os: ubuntu-24.04-arm, ffmpeg: "6.1.1"}
+          - {from: ubuntu-24.04, os: ubuntu-24.04-arm, ffmpeg: "9.1"}
+          - {from: ubuntu-24.04-arm, os: ubuntu-24.04, ffmpeg: "6.1.1"}
+          - {from: ubuntu-24.04-arm, os: ubuntu-24.04, ffmpeg: "5.1.2"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: FFmpeg ${{ matrix.ffmpeg }}
+        run: |
+          id=$(docker create "mwader/static-ffmpeg:${{ matrix.ffmpeg }}")
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          docker cp "$id:/ffmpeg" "$RUNNER_TEMP/ffmpeg/ffmpeg"
+          docker cp "$id:/ffprobe" "$RUNNER_TEMP/ffmpeg/ffprobe"
+          docker rm "$id"
+          echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+      - run: python -m pip install -r spec/roamv/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-${{ matrix.from }}
+          path: ${{ runner.temp }}/packages
+      - run: python -B spec/roamv/tests/cross_build.py --check "$RUNNER_TEMP/packages"
+
+  # The stereo prototype, the evaluation harness (no model), the legacy self-test and the second reader.
+  rest:
+    name: stereo, evaluation harness, legacy, second reader
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Stereo matcher tests
+        working-directory: experimental/stereo
+        run: python -B -m unittest discover -s . -v
+      - name: Evaluation harness tests
+        working-directory: eval
+        run: python -B -m unittest discover -s . -v
+      - name: Legacy self-test
+        run: cd "$RUNNER_TEMP" && python -B "$GITHUB_WORKSPACE/opsis.py" crossing
+      - name: Second reader against the conformance files
+        run: |
+          if [ -f spec/roamv/second-reader/run-conformance.mjs ]; then
+            node spec/roamv/second-reader/run-conformance.mjs
+          fi
