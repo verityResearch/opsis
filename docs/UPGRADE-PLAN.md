@@ -30,7 +30,7 @@ default and are open to being changed.
 | 4 | Packages of the first encoder: `pass` when pixels match; otherwise `unsupported` on a machine that is not x86-64, when every channel is within 4 levels, when the source changes frame size, or under another FFmpeg version; `fail` only for larger differences on x86-64 under the recorded version | Left to the implementer by the maintainer |
 | 5 | The fixture previews were regenerated; `examples/summary` is revision `r2` | Default |
 | 6 | The per-frame hash is an extension (`roamv-encode.frame-hash.v1`), not a core field. No record shape changed, so the version string stays `0.1.0-draft.1`; FORMAT.md section 14 lists what its text gained. The plan had expected a `draft.2` | Default, and a departure from stage U4 as planned |
-| 7 | A CI workflow was added. It has not run on GitHub. No tool configuration was added at the root | Default |
+| 7 | A CI workflow was added. Its first run on GitHub, on 2026-12-19, passed. No tool configuration was added at the root | Default |
 | 8 | The answer files of the three evaluation runs no longer exist. `eval/PREREG.md` says so, and the README now quotes the registered comparison beside the other | Maintainer for the fact; default for the README |
 | 9 | Stereo got the three small changes of the side track. Legacy code was left unrepaired; two unused imports and one unused variable were removed and its outputs are byte for byte the same | Default |
 
@@ -38,10 +38,10 @@ default and are open to being changed.
 
 | Stage | Done | Not done |
 | --- | --- | --- |
-| U0 | Tests name every error code of the checker, now 69: the 64 of the audit, three for size limits, one for JSON syntax and one for the audio rule below. Identity tests against decodes that do not come from the encoder. A minimum-version check with a plain message. `tests/slow_mutations.py`. The CI workflow | The workflow is untested on GitHub and its actions and images are not pinned by digest |
+| U0 | Tests name every error code of the checker, now 69: the 64 of the audit, three for size limits, one for JSON syntax and one for the audio rule below. Identity tests against decodes that do not come from the encoder. A minimum-version check with a plain message. `tests/slow_mutations.py`. The CI workflow | The workflow's actions and images are not pinned by digest |
 | U1 | Frames are selected by timestamp and each is confirmed against a sequential decode. Streams that change raster are handled run by run. The old package from finding R1 now reports `unsupported` | |
 | U2 | True `unmet` text. ffprobe's messages kept as `decode_failure`. Gaps between frames as `source_gap`. Rotation, pixel aspect ratio, bit depth, alpha, interlacing and HDR transfer recorded or declared. Media type from the file's own brand or DocType. Both READMEs say what a pass means | |
-| U3 | Pipeline 2 with fixed decoder and scaler options. Pipeline 1 kept for old packages. `tests/cross_build.py`. Fixture regenerated | Not run on ARM hardware, Windows or macOS |
+| U3 | Pipeline 2 with fixed decoder and scaler options. Pipeline 1 kept for old packages. `tests/cross_build.py`. Fixture regenerated | Not run on Windows or macOS |
 | U4 | FORMAT.md states every rule the checker enforces that it did not state. `conformance/` with 177 cases and five texts. Size limits, applied before work is done. A second reader | No sidecar file for the revision digest. Version string unchanged, see decision 6 |
 | U5 | Temporary files in place of memory for thumbnails and frames; time limits that scale; a PNG as a still; `inspect`, `frame`, `clip`; a two-hour input measured | Frames without timestamps are still refused |
 | U6 | `binned` and `segments` selections, repeated by the checker, with model-free counts on the new clips | FFmpeg's detectors as annotations |
@@ -133,6 +133,7 @@ organisation, which is what stabilization needs.
 | Unit tests and fixture checks | 111 and 4 pass under each of 12 FFmpeg builds: Ubuntu 6.1.1 and its plain C path, static x86-64 5.1.2 to 9.1, static arm64 6.1.1, 7.1 and 8.0 under emulation |
 | Cross-build | 36 clip and selection pairs, written under each build and checked under every build: 144 pairings, all seven levels pass in each, and every build writes the same package |
 | Carried packages | 36 packages written on x86-64, then checked and encoded again under emulated arm64: no difference |
+| GitHub's runners | The workflow's first run, on hosted x86-64 and arm64 machines: 111 tests and 4 fixture checks under FFmpeg 5.1.2, 6.1.1, 7.1, 8.1 and 9.1 on both, under Python 3.10 and on the C path; 36 packages written on each architecture, then checked and written again on the other, with no difference; the stereo, harness and legacy tests and the second reader |
 | Old packages | The two sound fixtures pass on x86-64 builds and are `unsupported` on the C path and on arm64; the size-change fixture is `unsupported` everywhere; none fails |
 | Mutations | 14,375 single-value changes to the example manifests, taken through integrity, text and the reader; 40,146 to encoder output, 800 of them taken through the media levels: no exception other than the checker's own |
 | Copied out | The same tests pass in a copy of `spec/roamv` outside the repository |
@@ -142,8 +143,9 @@ organisation, which is what stabilization needs.
 | Legacy | The four self-tests write the same bytes before and after |
 | Long input | Two hours at 30 fps: 84 s and 359 MB with uniform selection, 176 s with change selection |
 
-Limits of that evidence: every clip is generated; arm64 was emulated; nothing ran
-on Windows or macOS; no model was run.
+Limits of that evidence: every clip is generated; arm64 ran natively only on
+GitHub's runners and was emulated here; nothing ran on Windows or macOS; no model
+was run.
 
 ## What was and was not checked
 

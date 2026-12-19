@@ -203,15 +203,20 @@ wrote the same package:
 - static x86-64 builds of 5.1.2, 6.1.1, 7.1, 8.0, 8.1, 9.0 and 9.1;
 - static arm64 builds of 6.1.1, 7.1 and 8.0, run under QEMU user-mode emulation.
 
-The unit tests and the fixture checks also pass under each of the twelve. The
+The unit tests and the fixture checks also pass under each of the twelve. On the
+same day they passed on GitHub's hosted x86-64 and arm64 runners under 5.1.2,
+6.1.1, 7.1, 8.1 and 9.1, where the 36 packages written on each architecture were
+checked and written again on the other without a difference. That run belongs to
+the repository's workflow, which is outside this directory. The
 clips cover H.264 (4:2:0, 4:2:2, full range, with a display matrix on the track
 and one carried by the frames), 10-bit HEVC with an HDR transfer tag, 10-bit
 FFV1, an odd-sized 4:2:0 stream, VP9, interlaced MPEG-2, MPEG-4, MJPEG, variable
 frame rate, a gap, timestamps across the wrap of a 33-bit clock, and streams that
 change frame size, pixel format and pixel aspect ratio.
 
-Limits of that evidence: every clip is generated; arm64 was emulated, not run on
-ARM hardware; no Windows or macOS build and no hardware decoder was tried; and no
+Limits of that evidence: every clip is generated; arm64 was emulated here and
+ran natively only on GitHub's runners; no Windows or macOS build and no hardware
+decoder was tried; and no
 set of options can promise what a future libswscale does. FFmpeg 4.4 and earlier
 lack options the tools need and are refused with a message that says so.
 
@@ -288,8 +293,8 @@ python3 -B tests/cross_build.py DIR [DIR ...]    # see FFmpeg builds
 
 The sealed core is ready for implementation review, not a compatibility promise.
 Still needed before stabilization: readers written by other people, a writer
-beyond the video-file case, real footage in the test corpus, runs on ARM
-hardware and on other operating systems, and frames without timestamps.
+beyond the video-file case, real footage in the test corpus, runs on other
+operating systems, and frames without timestamps.
 Live publication, archive-native indexing, editorial timelines, stereo, pose,
 and other specialized media features need separately specified extensions.
 

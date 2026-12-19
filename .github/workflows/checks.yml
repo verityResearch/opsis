@@ -19,8 +19,11 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
         ffmpeg: ["5.1.2", "6.1.1", "7.1", "8.1", "9.1"]
         python: ["3.12"]
+        plain_c: [false]
+        # Each entry differs from every combination above in one of its keys, so it adds a job.
+        # An entry that only added a key would be merged into the combination it matches.
         include:
-          - {os: ubuntu-24.04, ffmpeg: "6.1.1", python: "3.10"}
+          - {os: ubuntu-24.04, ffmpeg: "6.1.1", python: "3.10", plain_c: false}
           - {os: ubuntu-24.04, ffmpeg: "6.1.1", python: "3.12", plain_c: true}
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +51,7 @@ jobs:
       - name: Tests, fixture checks, conformance files, examples
         working-directory: spec/roamv
         run: |
+          uname -m
           ffmpeg -version | head -1
           python -B -m unittest discover -s tests -v
           python -B tests/verify_reference_media.py -v
